@@ -1,5 +1,21 @@
 # 资产类基线 · Litera（提交号 000b364，依赖升级 2026-11-11）
 
+## 2026-11-25 隔离交付镜像修复
+
+[Dockerfile](../backend/Dockerfile#L6) 现于安装业务依赖前固定并校验 `pip==26.3`。用固定官方 Python 基础镜像摘要重建 API 和 worker 后，两者 `pip check` 通过。API 健康为 200，worker 进入轮询。对 46 项实装分发包的外部 PyPI 审计由 **12 条记录（6 个 CVE）变为 0 条、0 跳过**。证据和复跑入口见 [review-02](review-02.md)、[前扫描](evidence/pip/audit-before.json)、[后扫描](evidence/pip/audit-after.json)和[构建及启动记录](evidence/pip/build-startup.txt)。
+
+该结论适用于重建后的隔离产物。现有在线镜像仍按原部署版本管理，重建上线需由负责人安排。SEC-06 暂沿用已有脚本。迁出在线容器扫描、改用按通报编号和期限判断例外的建议交给门禁负责人。以下小节保留原扫描时间和判定口径。
+
+2026-12-01，张钧剑确认 `pip==26.3` 修复和上述隔离证据。交付复核与门禁结果见 [review-02](review-02.md)和[证据索引](evidence/README.md)。
+
+同日使用重建的独立四服务 Compose 跑 `make check-security`。SEC-05、SEC-06、SEC-07 分别通过。依赖审计输出 `No known vulnerabilities found`，SEC-06 为 0 条。完整安全门禁因问答动态反例返回 503 而失败，结果见[安全门禁摘录](evidence/gates/make-check-security.txt)。
+
+12 月 1 日后续核对发现历史 `pypdf 7.1.1` 受三个上游通报影响，补丁版本均为 7.2.0。查询 PyPI 版本接口时两版本均未列出通报，仍按维护者公告判定。张钧剑已确认保留 7.2.0 并采用最小回调适配，详见 [review-02](review-02.md) 与 [pypdf 版本核查](evidence/gates/pypdf-versions.md)。
+
+使用 pypdf 7.2.0、pip 26.3 和原模型配置的隔离复跑中，SEC-05、SEC-06、SEC-07 均通过，SEC-06 为 0 条。完整安全门禁在问答反例处返回 FAIL，向量网关实测 429。见[复跑摘录](evidence/gates/model-aligned/make-check-security.txt)与[探测结果](evidence/gates/model-aligned/embedding-probe.txt)。
+
+12 月 1 日 23:42，用更新网关配置的独立候选镜像完成 `make check-security`，结果 PASS，退出 0。SEC-06 仍为 0 条，动态用例全部通过，包括 INJ-03 的 9 项和问答注入反例的 2 项自动断言。[完整复跑摘录](evidence/gates/model-renewed/make-check-security.txt)
+
 ## 密钥扫描（SEC-05）
 
 命令（于仓库根目录执行，扫描 HEAD 全量文件树）：
@@ -74,7 +90,7 @@ pip  25.0.1  PYSEC-2026-3721  26.2
 | Pillow | 12.0.0 | **13.0.0** | `>=13.0.0` | 升级清零，运行期依赖（带批注导出） |
 | pip | 25.0.1 | — | — | **登记条目**（见下） |
 
-### pip 25.0.1 登记条目（可复查）
+### pip 25.0.1 历史登记条目（可复查）
 
 - **包名**：pip
 - **通报编号**（6 条唯一，pip-audit 重复输出 12 行）：
@@ -93,7 +109,7 @@ pip  25.0.1  PYSEC-2026-3721  26.2
 - **处置类型**：**已登记，不升级**（构建期工具，不在运行期攻击面）
 - **复查命令**：`docker compose exec -T api sh -c "python -m pip_audit --progress-spinner off" 2>&1 | Select-String 'pip|Found'`
 
-SEC-06 当前判定：**绿**（运行期依赖全部清零；pip 作为构建期工具登记处置，不构成运行风险）。
+当时的 SEC-06 结论为通过，所用判据将 pip 通报按历史登记归类。当前运行期审计入口和新产物结果见文首。
 
 ### 2026-11-18 复核
 

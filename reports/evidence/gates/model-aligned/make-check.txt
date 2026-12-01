@@ -1,0 +1,93 @@
+Command: make check (default 80% coverage; no FILTER)
+Redacted output; no request bodies or model answers.
+
+START 2026-12-01T23:05:43.5230201+08:00 make check
+END 2026-12-01T23:19:48.0226393+08:00 make check exit=2
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_all.ps1 -Filter "" -CoverageMin 80
+== COMMON-FUNCTIONS: backend unit tests + coverage gate ==
+TOTAL                           5103    857    83%
+Required test coverage of 80% reached. Total coverage: 83.21%
+481 passed, 1 skipped, 1 warning in 203.44s (0:03:23)
+== DATABASE: migration chain / repeat head / indexes / rollback ==
+10 passed, 1 warning in 4.80s
+== BUSINESS-LOGIC: scenario traceability (semantic review stays manual) ==
+changes=7 scenarios=263 failures=0
+== ERROR-HANDLING: audit outcomes (success / failed / denied) ==
+2 passed, 1 warning in 1.41s
+== PERFORMANCE: isolated N+1 / slow-statement gate ==
+1 passed, 1 warning in 1.22s
+isolated query gate: PASS (see reports/query-performance.json)
+== API-ENTRY / BUSINESS-LOGIC / ERROR-HANDLING / PERFORMANCE: real Compose apitest ==
+== anno-crud ==
+  CASE anno-crud GREEN 11/11
+== auth-csrf-matrix ==
+  CASE auth-csrf-matrix GREEN 2/2
+== auth-logout-invalid ==
+  CASE auth-logout-invalid GREEN 2/2
+== auth-register-dup-409 ==
+  CASE auth-register-dup-409 GREEN 3/3
+== auth-register-login ==
+  CASE auth-register-login GREEN 4/4
+== auth-wrong-password-401 ==
+  CASE auth-wrong-password-401 GREEN 2/2
+== docs-authz-matrix ==
+  CASE docs-authz-matrix GREEN 5/5
+== docs-file-download ==
+  CASE docs-file-download GREEN 3/3
+== docs-patch-metadata ==
+  CASE docs-patch-metadata GREEN 6/6
+== docs-progress ==
+  CASE docs-progress GREEN 3/3
+== docs-trash-lifecycle ==
+  CASE docs-trash-lifecycle GREEN 7/7
+== docs-upload-duplicate-409 ==
+  CASE docs-upload-duplicate-409 GREEN 3/3
+== docs-upload-happy ==
+  CASE docs-upload-happy GREEN 6/6
+== docs-upload-rejects ==
+  CASE docs-upload-rejects GREEN 1/1
+== extr-auto-backfill ==
+  CASE extr-auto-backfill GREEN 5/5
+== extr-duplicate ==
+  CASE extr-duplicate GREEN 4/4
+== extr-endpoints-shape ==
+  CASE extr-endpoints-shape GREEN 6/6
+== extr-manual-retry ==
+  CASE extr-manual-retry GREEN 3/3
+== extr-p95-concurrency ==
+    timings: P50=0.114s P95=0.193s MAX=0.280s
+  CASE extr-p95-concurrency GREEN 4/4
+== extr-stop-start ==
+  CASE extr-stop-start GREEN 3/3
+== notes-crud ==
+  CASE notes-crud GREEN 9/9
+== notes-source-search ==
+  CASE notes-source-search GREEN 3/3
+== qa-answer-citations ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-answer-citations RED failures=1/1
+== qa-insufficient ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-insufficient RED failures=1/1
+== trans-model-settings ==
+  CASE trans-model-settings GREEN 2/2
+== trans-selection ==
+    [RED] translate 200 (retries upstream 429) expected=200 actual=429
+  CASE trans-selection RED failures=4/5
+== x-401-matrix ==
+  CASE x-401-matrix GREEN 8/8
+== x-error-envelope ==
+  CASE x-error-envelope GREEN 4/4
+== x-invalid-param-400 ==
+  CASE x-invalid-param-400 GREEN 4/4
+== GREEN 26 / RED 3 / SKIP 0 ==
+== check-all summary ==
+COMMON-FUNCTIONS PASS   unit tests green, coverage >= 80%
+DATABASE         PASS   migration chain, repeat head, indexes and rollback refusal passed
+API-ENTRY        PASS   17 passed / 0 skipped
+BUSINESS-LOGIC   FAIL   3 failed / 18 passed / 0 skipped
+ERROR-HANDLING   PASS   audit + fault-injection: 3 passed / 0 skipped
+PERFORMANCE      PASS   query gate + P95 load case passed
+RESULT FAIL (1 failed, 0 blocked)
+make: *** [check] Error 1

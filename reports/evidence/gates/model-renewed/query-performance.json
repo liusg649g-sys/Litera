@@ -1,0 +1,20 @@
+{
+  "environment": {
+    "database": "temporary SQLite",
+    "rows": 50
+  },
+  "thresholds": {
+    "maxSelects": 12,
+    "maxStatementMs": 100
+  },
+  "documents": {
+    "selectCount": 4,
+    "maxMs": 0.649,
+    "p95Ms": 0.649
+  },
+  "notes": {
+    "selectCount": 4,
+    "maxMs": 0.447,
+    "p95Ms": 0.447
+  }
+}

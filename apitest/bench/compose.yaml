@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: litera_bench
+      MYSQL_USER: litera_bench
+      MYSQL_PASSWORD: ${BENCH_DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${BENCH_DB_ROOT_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    volumes:
+      - mysql_data:/var/lib/mysql
+  api:
+    image: ${BENCH_API_IMAGE:?}
+    working_dir: /bench-source
+    environment:
+      APP_ENV: test
+      DATABASE_URL: mysql+pymysql://litera_bench:${BENCH_DB_PASSWORD:?}@db:3306/litera_bench?charset=utf8mb4
+      SESSION_SECRET: ${BENCH_SESSION_SECRET:?}
+      PUBLIC_ORIGIN: http://127.0.0.1:${BENCH_PORT:?}
+      PDF_STORAGE_ROOT: /tmp/litera-bench-pdfs
+      LITERA_DISABLE_DEVELOPER_MODEL: "1"
+      AI_MODEL_VERIFIED: "false"
+      AI_EMBEDDING_MODEL_VERIFIED: "false"
+      USER_MODELS_ENABLED: "false"
+    command: ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    ports:
+      - "127.0.0.1:${BENCH_PORT:?}:8000"
+    volumes:
+      - type: bind
+        source: ${BENCH_BACKEND:?}
+        target: /bench-source
+        read_only: true
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  mysql_data:

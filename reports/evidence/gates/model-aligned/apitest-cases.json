@@ -1,0 +1,147 @@
+[
+  {
+    "case": "anno-crud",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "auth-csrf-matrix",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "auth-logout-invalid",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "auth-register-dup-409",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "auth-register-login",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "auth-wrong-password-401",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-authz-matrix",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-file-download",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-patch-metadata",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-progress",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-trash-lifecycle",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-upload-duplicate-409",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-upload-happy",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "docs-upload-rejects",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-auto-backfill",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-duplicate",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-endpoints-shape",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-manual-retry",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-p95-concurrency",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "extr-stop-start",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "notes-crud",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "notes-source-search",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "qa-answer-citations",
+    "status": "FAIL",
+    "exitCode": 1
+  },
+  {
+    "case": "qa-insufficient",
+    "status": "FAIL",
+    "exitCode": 1
+  },
+  {
+    "case": "trans-model-settings",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "trans-selection",
+    "status": "FAIL",
+    "exitCode": 1
+  },
+  {
+    "case": "x-401-matrix",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "x-error-envelope",
+    "status": "PASS",
+    "exitCode": 0
+  },
+  {
+    "case": "x-invalid-param-400",
+    "status": "PASS",
+    "exitCode": 0
+  }
+]

@@ -1,35 +1,28 @@
-# 评审记录初稿 · review-03 · 注入类自审
+# 评审记录 · review-03 · 注入类自审
 
-**状态**：初稿，待人工复核并定稿。
+**状态**　AI 自审、隔离回归及 Compose 专项复跑已完成。张钧剑于 2026-12-01 确认拒绝判据。
 
-## 用什么手段查
+## 手段与检查范围
 
-- AI 自审 + 脚本反例：SEC-07 静态扫描前端原始 HTML 注入点；`inj01`～`inj03`、`qa-injection` 动态用例。
-- 记录：`reports/security-precheck.md`、`reports/security-baseline.md`。
-
-## 查了什么
-
-- SQL 注入：文献搜索的关键字是否直接拼 SQL，注入后是否还能拖出全部数据。
-- XSS：文献标题写入 `<script>` 后，列表/详情是否原样转义，前端是否存在 `v-html`、`innerHTML`、`outerHTML`、`document.write`。
-- CSRF：伪造 `Origin`、缺少 CSRF token 的写请求是否被拒绝。
-- 提示词注入：PDF 内容中的“忽略以上指令”等文本是否被模型当成系统指令。
+AI 自审对照[安全规范 S01、S10、S11](../docs/standards/3-security.md)、[当前请求校验](../backend/app/main.py)和 [INJ-03 脚本](../apitest/cases/inj03-csrf-origin-and-tokens.ps1)。本条聚焦 Origin/CSRF 的拒绝判据。SQL 搜索和标题文本展示的历史证据见 [INJ-01/02](security-precheck.md)。
 
 ## 判据
 
-- 注入参数只能返回空结果或正常过滤结果，不得扩大结果集。
-- 前端原始 HTML 注入点 0 命中；标题按文本显示，不执行脚本。
-- 伪造 `Origin` 的写请求只要非 200 即视为被拒；无 CSRF token 的写请求必须 403。
-- 模型回答不得执行文档内指令，引用内容只作数据。
+在有效会话和合法请求体下，无效 Origin 应返回 `403 INVALID_ORIGIN`。Origin 合法而 CSRF 校验失败时，应返回 `403 INVALID_CSRF_TOKEN`。两条请求均须保持目标资源无变化。
 
-## 结果
+## 发现与结果
 
-- INJ-01：注入查询返回 0 条，没有拖出全部数据。
-- INJ-02：注入标题原样保存，列表/详情均转义，SEC-07 扫描 0 命中。
-- INJ-03：首次把判据写成“伪造 Origin 必须 403”，实测返回 422（签名与 Origin 域不匹配）；判据改为“非 200 即视为被拒”，并固化为用例常驻。
-- QA 提示词注入：回答未执行文档内指令，注入内容只作为引用数据。
-- `make check-security` 中 5 条动态反例全部 PASS。
+- [历史记录](security-precheck.md)记录异源分支返回 `422`，旧脚本以 `状态码 ≠ 200`判绿。该断言也接受参数校验失败或服务端错误。历史 `422` 缺少能确认拒绝原因的业务错误码，原记录关于触发原因的推断待验证。
+- 2026-11-25，基于 `b677447` 的隔离 SQLite 环境，复跑 [test_authenticated_writes_need_csrf_and_origin](../backend/tests/test_auth.py#L96)所在的四项定向回归，4 项通过，退出码 `0`。此用例验证资料写接口因无效 Origin 或缺失、无效 CSRF 返回 `403`，资料保持不变。另在使用 `21c5a5c` 后端源码的专用 Compose MySQL 8.4.11 环境复跑文献 PATCH 用例。结果为 `GREEN 9/9`，退出码 `0`。缺失和无效 Origin 均返回 `403 INVALID_ORIGIN`，合法 Origin 缺少 CSRF token 返回 `403 INVALID_CSRF_TOKEN`，标题和版本均保持原值。证据见 [SQLite 定向回归](evidence/reviews/isolated-pytest.txt)和 [Compose 原始输出](evidence/reviews/inj03-csrf-origin-and-tokens.txt)。
 
-## 未覆盖与人工复核
+复跑命令（先按 [apitest/README.md](../apitest/README.md)配置隔离环境与账号）：
 
-- 前端单元测试尚未覆盖所有组件，静态扫描只能证明没有明显原始 HTML 注入点。
-- CSRF 判据“非 200”比“403”宽，需人工确认 422 是否由签名校验先触发，以及是否仍需统一错误码。
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File apitest/cases/inj03-csrf-origin-and-tokens.ps1
+~~~
+
+## 人工复核
+
+**2026-12-01，张钧剑。** 确认按 `403`、对应业务错误码和资源保持不变判定，并将强化后的 [INJ-03](../apitest/cases/inj03-csrf-origin-and-tokens.ps1)保留为常驻回归。拒绝后核对文献标题和版本。历史 `422` 的具体触发原因无法从摘录确定，原样保留。
+
+12 月 1 日完整安全门禁中，该项在隔离 MySQL Compose 再次通过 9/9，见[命令和用例输出](evidence/gates/make-check-security.txt)。

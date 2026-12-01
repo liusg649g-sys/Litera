@@ -122,19 +122,24 @@ docker compose exec -T api python -m pytest -q
 
 题录异步队列的三条验收判据与回归用例在 `backend/tests/test_metadata_extraction_async.py`（P95 响应时间、worker 停止不丢任务、重复提交幂等、上传响应 parseStatus 回归）。运行需先把测试 PDF 语料放入 `backend/tests/fixtures/pdfs/`；判据二/三需宿主机 Docker CLI，详见文件头注释。
 
-安全检查一键入口（SEC-05 密钥、SEC-06 依赖审计、SEC-07 前端转义，以及越权/注入/CSRF/提示词注入反例）：
+### 在 Windows CMD 运行提交前检查
+
+**首次配置。** 使用已有开发站点、根目录 `.env` 中的聊天和向量模型配置，以及 `backend/.venv`。GNU Make 需在 PATH 中。Python 使用 3.12。仅在虚拟环境不存在时先执行 `python -m venv backend\.venv`，然后安装开发依赖。
 
 ```cmd
-make check-security
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 ```
 
-无 make 环境时执行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_security.ps1`。发现明文密钥或运行时依赖漏洞以退出码 1 失败；仅 build-time pip 通报按 reports/security-baseline.md 登记处置；Compose 或凭据缺失时输出 BLOCKED 并退出 2，不冒充通过。
+在 [本地注册页](http://localhost:8080/register) 为接口测试注册两个专用账号。复制 `apitest/config.example.ps1` 为 `apitest/config.local.ps1`，在本地填入账号 A、B。用 `docker compose ps` 核对当前 `.env` 指向正在运行的开发项目。
 
-其余六类核查一键入口：
+**日常复跑。** 本地 Docker 服务启动后，在仓库根目录的 CMD 直接执行两项检查。
 
 ```cmd
 make check
+make check-security
 ```
+
+Make 默认请求 `http://localhost:8080/api/v1`。开发站点用其他地址时，在该 CMD 设置 `APITEST_BASE`，与原项目的 `PUBLIC_ORIGIN` 一致并追加 `/api/v1`。接口用例会用专用账号写入测试数据并短暂停启当前项目的 worker，安全检查会在该项目的 API 容器里安装扫描器并访问 PyPI。使用本地开发项目跑检查。
 
 | 类别 | 检查内容 | 实现 |
 | --- | --- | --- |
@@ -145,14 +150,7 @@ make check
 | 错误处理 | 错误码、降级、审计结果 | `test_audit_outcomes.py` + 故障注入用例 |
 | 性能 | N+1、慢语句、并发提交 | `test_query_performance.py` + `extr-p95-concurrency` 阈值 |
 
-首次运行前准备隔离测试环境（`backend/.venv` 已在 gitignore）：
-
-```cmd
-python -m venv backend\.venv
-backend\.venv\Scripts\pip install -r backend\requirements-dev.txt
-```
-
-退出码：0 通过、1 失败、2 有未执行项（服务/凭据未就绪）。隔离测试先跑；Compose 可达时再跑真实接口用例；汇总落盘 `reports/check-all-*.log`，性能基线见 [reports/bench.md](reports/bench.md)。接口用例在 `apitest/cases/`，需先在 `apitest/config.local.ps1`（已 gitignore）填测试账号；详见 [apitest/README.md](apitest/README.md)。
+以 `RESULT`、用例汇总和退出码共同判断结果。PowerShell 配方退出 0 为通过、1 为失败、2 为有未执行项，GNU Make 也可能用 2 表示配方失败。隔离测试先跑，Compose 可达时再跑真实接口用例。汇总落盘 `reports/check-all-*.log`，接口说明见 [apitest/README.md](apitest/README.md)，性能基线见 [reports/bench.md](reports/bench.md)。
 
 测试会清理目标测试库中的数据，运行前须核对实例及数据库隔离；代码校验数据库名并拒绝非litera_test库。初次MySQL初始化会创建测试库；旧卷缺少测试库时见[测试库说明](docs/development/p2-b.md)。SQLite结果不能替代真实MySQL验证。
 

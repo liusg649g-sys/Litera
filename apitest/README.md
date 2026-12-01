@@ -5,21 +5,21 @@
 
 ## 前置条件
 
-1. Compose 全栈已启动且健康：`docker compose ps`（db / api / extraction-worker / nginx）
-2. 凭据（仅涉及登录态的用例需要）：
-   - 方式一（推荐，不进仓库）：复制 `config.example.ps1` 为 `config.local.ps1` 填账号 A（越权用例再填账号 B）
-   - 方式二：环境变量 `APITEST_EMAIL` / `APITEST_PASSWORD`（可选 `APITEST_EMAIL_B` / `APITEST_PASSWORD_B`）
-3. 可选：`APITEST_BASE` 覆盖目标地址，默认 `http://localhost:8085/api/v1`
+首次按[根 README](../README.md#在-windows-cmd-运行提交前检查)准备 `backend/.venv` 和本地开发站点的两套测试账号。账号 A、B 写入忽略的 `config.local.ps1`。也可以使用 `APITEST_EMAIL` / `APITEST_PASSWORD` 和 `APITEST_EMAIL_B` / `APITEST_PASSWORD_B`，已有本地文件的对应字段优先。
+
+`docker compose ps` 应显示当前本地开发服务，`curl.exe -fsS http://localhost:8080/api/v1/health` 应返回成功。Make 默认使用这个地址。手动覆盖 `APITEST_BASE` 时，须包含 `/api/v1`，协议、主机和端口应与目标项目的 `PUBLIC_ORIGIN` 一致。依赖扫描及 worker 停启使用当前 Compose 项目。
 
 ## 跑法
 
-```powershell
-make check                 # 六类非安全门禁（含本套接口用例）
-make check FILTER=docs-*   # 只跑某组接口用例（隔离测试仍全量）
+```cmd
+make check
+make check-security
 ```
 
-等价于 `powershell -NoProfile -ExecutionPolicy Bypass -File apitest/run_checks.ps1 [-Filter <glob>] [-ExcludeSecurity]`。
-汇总行 `GREEN n / RED n / SKIP n`；有 RED 退出码为 1。每次跑批输出落盘 `apitest/reports/check-<时间戳>.log`，同时写 `apitest/reports/last-run.json` 供 `scripts/check_all.ps1` 按类别汇总。安全反例由 `make check-security` 单独执行，不在 `make check` 中重复。
+仅跑一组接口用例时，可以执行 `make check FILTER=docs-*`，隔离测试仍全量。直接调用 PowerShell 接口脚本前，在 CMD 设置 `set "APITEST_BASE=http://localhost:8080/api/v1"`，再执行 `powershell -NoProfile -ExecutionPolicy Bypass -File apitest/run_checks.ps1`。
+汇总行 `GREEN n / RED n / SKIP n`；有 RED 退出码为 1。每次跑批写入 `apitest/reports/check-<时间戳>.log`。直接运行时默认 JSON 为 `apitest/reports/last-run.json`，由 `make check` 调用时为 `reports/apitest-<时间戳>.json`。安全反例由 `make check-security` 单独执行。
+
+每次提交前在同一本地开发项目执行两项完整 Make 检查，使用默认 80% 覆盖率门槛，查看 `RESULT`、用例汇总和退出码。两项均返回 0 且适用用例均执行通过后再记录为全绿。FAIL、BLOCKED 和 SKIP 如实留档。GNU Make 在目标失败时可返回 2，脚本实际状态见最后的 `RESULT` 和 Make 的 `Error N`。如从已有工作区复跑，先备份 `reports/scenario-coverage.md` 和 `reports/query-performance.json`，因为普通门禁会生成这两份文件。
 
 ## 目录
 

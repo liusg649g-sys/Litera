@@ -1,0 +1,40 @@
+2026-11-25 | Docker build, service startup and audit transcript excerpts
+Source: b677447 plus the working-tree backend/Dockerfile change
+Dockerfile SHA-256: 6e97c3843c433b45812c22ac8e503d3ce05693899782b5678ecc0a473ef4f129
+Platform: Linux amd64 on Docker Desktop
+
+Successful isolated image build (exit 0):
+#5 resolve public.ecr.aws/docker/library/python@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 0.0s done
+#9 6.942     Found existing installation: pip 25.0.1
+#9 9.030 Successfully installed pip-26.3
+#9 11.02 Collecting alembic==1.20.0 (from -r requirements.txt (line 1))
+Image litera-pip-closeout-cbc572cb-api Built
+Image litera-pip-closeout-cbc572cb-extraction-worker Built
+
+Initial startup (exit 1):
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'db' ([Errno 111] Connection refused)")
+MySQL reported the temporary initialization listener before the final TCP listener.
+| Expected an empty isolated MySQL schema before startup; count=10
+Retained the partially migrated isolated volume and retagged the same two images for a fresh test project.
+
+Fresh project startup and compatibility check (exit 0):
+TCP query to dedicated MySQL succeeded; empty app schema tables=0
+api image=sha256:eeaf38a21a7745fd75faf2089ee73ad77d45758c0a258358d5ce96d0e523a339
+pip 26.3 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+No broken requirements found.
+api Python=3.12.16, pip=26.3, ensurepip=25.0.1, packages=46
+extraction-worker image=sha256:64cfe0be9d3a03ebfd9f1c27a642974192286dc2675e985c6819bb348884487c
+pip 26.3 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+No broken requirements found.
+extraction-worker Python=3.12.16, pip=26.3, ensurepip=25.0.1, packages=46
+GET /api/v1/health: 200 {'status': 'ok'}
+Isolated DB: 8.4.11 migration: 0013_index_alignment users: 0
+2026-11-25 15:20:10,424 INFO extraction-worker starting; polling every 1s
+Worker running, restart count 0
+Installed package delta: => pip==26.3, <= pip==25.0.1
+Original online service container IDs and running state match the pre-build snapshot
+
+Independent audit of the exact rebuilt image manifest:
+No known vulnerabilities found
+scanTool=pip-audit 2.10.1 dataSource=PyPI completedAt=2026-11-25T23:20:10.3410843+08:00 exit=0
+46 packages, 0 advisories, 0 skipped

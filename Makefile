@@ -1,6 +1,8 @@
 .PHONY: check-security check
 
 COVERAGE_MIN ?= 80
+# Match the local Litera development site. Keep APITEST_BASE overridable.
+export APITEST_BASE ?= http://localhost:8080/api/v1
 
 # Security gate: SEC-05 secrets + SEC-06 dependency audit + SEC-07 escaping
 # + SEC-02/03/INJ dynamic counter-examples.

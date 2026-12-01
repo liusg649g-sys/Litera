@@ -1,0 +1,4 @@
+One synthetic text request from the isolated API used the configured embedding profile and the existing model adapter.
+Only the upstream HTTP status and application code were recorded.
+
+EMBEDDING_PROBE upstream_http=429 app_code=MODEL_QUOTA

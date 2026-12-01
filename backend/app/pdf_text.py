@@ -34,35 +34,30 @@ def model_input_text(original: str, page) -> ModelInput:
     unchanged = ModelInput(original)
     if unreliable_characters(original) or not _BREAK.search(original):
         return unchanged
-    lines, chunks = [], []
-    offset = 0
+    chunks = []
     try:
         if int(page.get('/Rotate', 0)) % 360:
             return unchanged
 
         def visit(text, cm, tm, font, size):
-            nonlocal offset
             text = text.replace('\r\n', '\n')
-            start_offset = offset
-            chunks.append(text)
-            offset += len(text)
             if not text.strip():
+                chunks.append((text, None))
                 return
             # pypdf's visitor coordinates are reliable here only for simple,
             # upright, positive axis-aligned matrices. Do not infer rotations,
-            # shears, complex transforms, multi-line chunks or text without EOL.
+            # shears or complex transforms.
             values = [*cm, *tm, float(size)]
             if not all(math.isfinite(float(v)) for v in values):
-                lines.append(None); return
+                chunks.append((text, None))
+                return
             if any(abs(float(v)) > 1e-6 for v in (cm[1], cm[2], tm[1], tm[2])) or min(cm[0], cm[3], tm[0], tm[3], size) <= 0:
-                lines.append(None); return
-            content = text.rstrip('\r\n')
-            if not text.endswith(('\n', '\r')) or '\n' in content or '\r' in content or unreliable_characters(content):
-                lines.append(None); return
+                chunks.append((text, None))
+                return
             x = tm[4] * cm[0] + cm[4]
             y = tm[5] * cm[3] + cm[5]
             height = float(size) * tm[3] * cm[3]
-            lines.append((content, x, y, height, start_offset))
+            chunks.append((text, (x, y, height)))
 
         extracted = page.extract_text(visitor_text=visit)
         # A multi-page quote, reordered columns, or different text extraction is
@@ -70,11 +65,35 @@ def model_input_text(original: str, page) -> ModelInput:
         # canonicalized for this comparison, never for the returned raw source).
         extracted = (extracted or '').replace('\r\n', '\n')
         quote = original.replace('\r\n', '\n')
-        # Visitor reconstruction must exactly match extract_text, otherwise its
-        # character offsets cannot be used as positional evidence. A repeated
-        # quote has no unique source offset and is likewise left untouched.
-        if ''.join(chunks) != extracted:
+        # pypdf 7.2 can keep line separators in extract_text() only. Allow a
+        # single omitted separator between chunks and verify all other text.
+        lines = []
+        offset = 0
+        for text, position in chunks:
+            if not extracted.startswith(text, offset):
+                if (
+                    not offset or not text.strip() or extracted[offset - 1] == '\n'
+                    or not extracted.startswith('\n' + text, offset)
+                ):
+                    return unchanged
+                offset += 1
+            start_offset = offset
+            offset += len(text)
+            if not text.strip():
+                continue
+            content = text.rstrip('\r\n')
+            end_offset = start_offset + len(content)
+            if (
+                position is None or '\n' in content or '\r' in text or unreliable_characters(content)
+                or (start_offset and extracted[start_offset - 1] != '\n')
+                or (end_offset < len(extracted) and extracted[end_offset] != '\n')
+            ):
+                lines.append(None)
+                continue
+            lines.append((content, *position, start_offset))
+        if offset != len(extracted):
             return unchanged
+        # A repeated quote has no unique source offset.
         quote_start = extracted.find(quote)
         if quote_start < 0 or extracted.find(quote, quote_start + 1) >= 0:
             return unchanged
@@ -84,6 +103,8 @@ def model_input_text(original: str, page) -> ModelInput:
                 continue
             left, x1, y1, h1, offset1 = before
             right, x2, y2, h2, offset2 = after
+            if offset2 != offset1 + len(left) + 1:
+                continue
             if max(h1, h2) > min(h1, h2) * 1.1 or abs(x1-x2) > min(h1, h2) * .25:
                 continue
             if not .8 * max(h1, h2) <= y1-y2 <= 1.8 * min(h1, h2):

@@ -1,0 +1,4 @@
+  [GREEN] first upload 201 expected=201 actual=201
+  [GREEN] second identical upload 409 expected=409 actual=409
+  [GREEN] error code DUPLICATE_DOCUMENT
+CASE docs-upload-duplicate-409 GREEN 3/3

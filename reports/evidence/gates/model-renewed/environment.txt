@@ -1,0 +1,27 @@
+2026-12-01 Asia/Shanghai | main b677447 + working tree | test attempt 8
+Windows Python 3.12.3 separate venv matched all 46 originally installed worker packages.
+The normal 46 packages were also present on the running API, which additionally contained its SEC-06 scanner.
+Windows-only test environment additions: pytest-cov 7.1.0, coverage 7.18.0, PyMuPDF 1.26.7 and fonttools 4.61.1.
+Local per-test progress recording changed neither test selection nor verdicts. Coverage data used a run-specific path.
+Both updated workspace model keys were reused only for the isolated stack and their original gateway origins.
+No original database or document data were copied. Host env files and gate subprocesses received no model credentials.
+Previous attempt: PowerShell's null assignment left empty model variables, triggering settings validation during pytest teardown.
+The final runner used Remove-Item for those variables and checked the environment names were absent before launching make.
+Real model calls used the repository's synthetic acceptance documents and independent data volumes.
+
+start 2026-12-01T23:32:04.0202906+08:00 compose=litera-model-gate-20261201-8 endpoint=http://127.0.0.1:8085/api/v1
+run: docker compose build  --build-arg PYTHON_IMAGE=<validated Python base digest> api extraction-worker; docker compose build nginx
+isolated MySQL TCP ready
+Updated workspace chat and embedding keys used for the same gateway origins in both isolated containers. Keys absent from caller environment, test env file and logs.
+isolated health HTTP 200
+api image=sha256:0714dab53744fdf72306c50af2bf766862eaa3887364a531418f75e35d8951b9; all 46 exact package versions aligned; pip check exit 0; pdf_text.py SHA-256=d13e3221bacf46663cad477606c262603513be095ba2d1958cd1f189c4fff5a5
+extraction-worker image=sha256:4cdeea16f391fb72de3db4d20c38aa7f75784808bdf0886580e646bd23fe1427; all 46 exact package versions aligned; pip check exit 0; pdf_text.py SHA-256=d13e3221bacf46663cad477606c262603513be095ba2d1958cd1f189c4fff5a5
+Windows test Python 3.12.3 pypdf 7.2.0 pytest 9.1.1 pytest-cov 7.1.0
+two synthetic test accounts registered HTTP 201
+Development-only PDF validation packages: PyMuPDF 1.26.7 fonttools 4.61.1
+START 2026-12-01T23:32:54.8669151+08:00 make check
+END 2026-12-01T23:40:39.5910013+08:00 make check exit=0
+START 2026-12-01T23:40:39.6198377+08:00 make check-security
+END 2026-12-01T23:42:22.5712820+08:00 make check-security exit=0
+Windows POSIX skip covered in isolated Linux container: pytest exit=0
+cleanup: down exit=0, isolated containers remaining=0, isolated volumes retained=2; original container IDs and start timestamps unchanged=True; original health HTTP 200

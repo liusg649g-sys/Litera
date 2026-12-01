@@ -1,0 +1,7 @@
+Windows 3.12.3 | pypdf 7.2.0 | independent SQLite and synthetic PDFs
+Command from backend with the aligned Python venv:
+python -m pytest -q --tb=short tests/test_pdf_text.py tests/test_translations.py::test_pdf_dehyphenation_uses_separate_model_text_and_preserves_raw tests/test_note_captures.py::test_pdf_dehyphenation_receipt_preserves_raw_and_binds_normalized_metadata
+Translation and capture receipt fixtures use model substitutes. Assertions are unchanged.
+
+20 passed, 1 warning in 2.71s
+targeted pytest exit=0

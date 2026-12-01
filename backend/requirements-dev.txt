@@ -1,2 +1,6 @@
 -r requirements.txt
-pytest-cov>=6,<8
+pip==26.3
+coverage==7.18.0
+pytest-cov==7.1.0
+# Independent renderer for the PDF export regression tests.
+PyMuPDF==1.26.7

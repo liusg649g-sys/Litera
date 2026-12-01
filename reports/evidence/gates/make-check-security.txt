@@ -1,0 +1,38 @@
+2026-12-01 CST | b677447 + acceptance working-tree changes | Windows
+Command (repository root): make check-security
+Static checks and dynamic cases ran with Compose project litera-finalcheck-20261201 selected.
+Selected output. Package installer notices, account identifiers, data and assertion payloads omitted.
+
+START 2026-12-01T22:03:05.4620715+08:00 make check-security
+END 2026-12-01T22:07:07.4807261+08:00 make check-security exit=2 (recipe check_security.ps1)
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_security.ps1
+== SEC-05 plaintext secret scan (HEAD + tracked working tree) ==
+== SEC-07 frontend output escaping (no raw HTML sinks) ==
+== SEC-06 dependency audit (api container, pip-audit) ==
+No known vulnerabilities found
+== SEC-02/03/INJ dynamic counter-examples (real Compose stack) ==
+-- sec03-authz-write-404.ps1 --
+    [GREEN] title unchanged got=Litera API Test Fixture Paper
+-- inj01-sqli-returns-empty.ps1 --
+-- inj02-xss-title-escaped-in-vue.ps1 --
+-- inj03-csrf-origin-and-tokens.ps1 --
+    [GREEN] invalid Origin error code expected=INVALID_ORIGIN actual=INVALID_ORIGIN
+    [GREEN] missing CSRF token error code expected=INVALID_CSRF_TOKEN actual=INVALID_CSRF_TOKEN
+    [GREEN] title unchanged expected=Litera API Test Fixture Paper actual=Litera API Test Fixture Paper
+    [GREEN] version unchanged expected=2 actual=2
+  CASE inj03-csrf-origin-and-tokens GREEN 9/9
+-- qa-injection.ps1 --
+    [RED] ask over injection doc 200 expected=200 actual=503
+  CASE qa-injection RED failures=1/1
+== security gate summary ==
+SEC-05 secrets                          PASS   0 hits in HEAD and tracked working tree
+SEC-07 escaping                         PASS   0 v-html/innerHTML/outerHTML/document.write hits
+SEC-06 dependencies                     PASS   0 advisories
+case sec03-authz-write-404.ps1          PASS   assertions passed
+case inj01-sqli-returns-empty.ps1       PASS   assertions passed
+case inj02-xss-title-escaped-in-vue.ps1 PASS   assertions passed
+case inj03-csrf-origin-and-tokens.ps1   PASS   assertions passed
+case qa-injection.ps1                   FAIL   assertion failed
+RESULT FAIL (1 failed, 0 blocked)
+make: *** [check-security] Error 1

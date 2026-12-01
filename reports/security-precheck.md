@@ -123,6 +123,8 @@ SEC-03 与 SEC-02（跨用户读）共用同一 `owned_document(db, session.user
 
 ### INJ-03 CSRF（跨站伪造，Origin + Token 两道闸） —— 绿
 
+2026-12-01 复核更新：当前常驻判据按 [review-03](review-03.md) 和 [INJ-03 用例](../apitest/cases/inj03-csrf-origin-and-tokens.ps1)执行。两种拒绝均须返回 `403`、对应业务错误码，且文献标题、版本保持原值。以下保留 11 月 11 日的旧判据及日志，历史 `422` 的具体触发原因未核实。
+
 - **前置条件**：用户 A 已登录（浏览器有会话 cookie + 内存里有 csrfToken）；攻击者拥有 evil.com 域；存在可写端点 `PATCH /api/v1/documents/{id}`
 - **操作（开关一：无 Origin）**：`curl -b jar -H 'x-csrf-token: <token>' --data-binary '{"title":"x","version":1}' PATCH /documents/{id}` —— 故意缺 Origin 头；**开关二：evil Origin**：同请求带 `Origin: http://evil.com`
 - **期望**：开关一 → `403 INVALID_ORIGIN`；开关二 → 拒绝（非 200，`INVALID_ORIGIN` 或 CSRF token 与 Origin 域不匹配的校验失败）；**两道开关各挡一条伪造**

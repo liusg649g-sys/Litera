@@ -1,0 +1,102 @@
+2026-12-01 CST | b677447 + acceptance working-tree changes | Windows
+Command (repository root): make check
+No FILTER or coverage override. SQLite phases used temporary SQLite and files.
+Dynamic cases used isolated MySQL Compose project litera-finalcheck-20261201 and synthetic accounts A/B.
+Selected output. Host paths, account identifiers, request bodies and generated artifacts omitted.
+
+START 2026-12-01T21:50:42.7458787+08:00 make check
+END 2026-12-01T22:03:05.4234324+08:00 make check exit=2 (recipe check_all.ps1)
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_all.ps1 -Filter "" -CoverageMin 80
+== COMMON-FUNCTIONS: backend unit tests + coverage gate ==
+TOTAL                           5088    870    83%
+Required test coverage of 80% reached. Total coverage: 82.90%
+FAILED tests/test_note_captures.py::test_pdf_dehyphenation_receipt_preserves_raw_and_binds_normalized_metadata
+FAILED tests/test_pdf_text.py::test_reviewed_words_require_real_adjacent_same_column_lines
+FAILED tests/test_pdf_text.py::test_crlf_and_capitalized_word_keep_other_source_characters
+FAILED tests/test_pdf_text.py::test_repeated_spelling_uses_evidence_at_each_exact_offset[300-636]
+FAILED tests/test_pdf_text.py::test_repeated_spelling_uses_evidence_at_each_exact_offset[40-570]
+FAILED tests/test_translations.py::test_pdf_dehyphenation_uses_separate_model_text_and_preserves_raw[en-zh-3]
+6 failed, 475 passed, 1 skipped, 1 warning in 226.54s (0:03:46)
+== DATABASE: migration chain / repeat head / indexes / rollback ==
+10 passed, 1 warning in 6.22s
+== BUSINESS-LOGIC: scenario traceability (semantic review stays manual) ==
+changes=7 scenarios=263 failures=0
+== ERROR-HANDLING: audit outcomes (success / failed / denied) ==
+2 passed, 1 warning in 1.70s
+== PERFORMANCE: isolated N+1 / slow-statement gate ==
+1 passed, 1 warning in 1.48s
+isolated query gate: PASS (see reports/query-performance.json)
+== API-ENTRY / BUSINESS-LOGIC / ERROR-HANDLING / PERFORMANCE: real Compose apitest ==
+== anno-crud ==
+  CASE anno-crud GREEN 11/11
+== auth-csrf-matrix ==
+  CASE auth-csrf-matrix GREEN 2/2
+== auth-logout-invalid ==
+  CASE auth-logout-invalid GREEN 2/2
+== auth-register-dup-409 ==
+  CASE auth-register-dup-409 GREEN 3/3
+== auth-register-login ==
+  CASE auth-register-login GREEN 4/4
+== auth-wrong-password-401 ==
+  CASE auth-wrong-password-401 GREEN 2/2
+== docs-authz-matrix ==
+  CASE docs-authz-matrix GREEN 5/5
+== docs-file-download ==
+  CASE docs-file-download GREEN 3/3
+== docs-patch-metadata ==
+  CASE docs-patch-metadata GREEN 6/6
+== docs-progress ==
+  CASE docs-progress GREEN 3/3
+== docs-trash-lifecycle ==
+  CASE docs-trash-lifecycle GREEN 7/7
+== docs-upload-duplicate-409 ==
+  CASE docs-upload-duplicate-409 GREEN 3/3
+== docs-upload-happy ==
+  CASE docs-upload-happy GREEN 6/6
+== docs-upload-rejects ==
+  CASE docs-upload-rejects GREEN 1/1
+== extr-auto-backfill ==
+  CASE extr-auto-backfill GREEN 5/5
+== extr-duplicate ==
+  CASE extr-duplicate GREEN 4/4
+== extr-endpoints-shape ==
+  CASE extr-endpoints-shape GREEN 6/6
+== extr-manual-retry ==
+  CASE extr-manual-retry GREEN 3/3
+== extr-p95-concurrency ==
+    timings: P50=0.159s P95=0.175s MAX=0.204s
+  CASE extr-p95-concurrency GREEN 4/4
+== extr-stop-start ==
+  CASE extr-stop-start GREEN 3/3
+== notes-crud ==
+  CASE notes-crud GREEN 9/9
+== notes-source-search ==
+  CASE notes-source-search GREEN 3/3
+== qa-answer-citations ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-answer-citations RED failures=1/1
+== qa-insufficient ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-insufficient RED failures=1/1
+== trans-model-settings ==
+  CASE trans-model-settings GREEN 2/2
+== trans-selection ==
+    [RED] translate 200 (retries upstream 429) expected=200 actual=503
+  CASE trans-selection RED failures=4/5
+== x-401-matrix ==
+  CASE x-401-matrix GREEN 8/8
+== x-error-envelope ==
+  CASE x-error-envelope GREEN 4/4
+== x-invalid-param-400 ==
+  CASE x-invalid-param-400 GREEN 4/4
+== GREEN 26 / RED 3 / SKIP 0 ==
+== check-all summary ==
+COMMON-FUNCTIONS FAIL   pytest exit 1 (tests or coverage below 80%)
+DATABASE         PASS   migration chain, repeat head, indexes and rollback refusal passed
+API-ENTRY        PASS   17 passed / 0 skipped
+BUSINESS-LOGIC   FAIL   3 failed / 18 passed / 0 skipped
+ERROR-HANDLING   PASS   audit + fault-injection: 3 passed / 0 skipped
+PERFORMANCE      PASS   query gate + P95 load case passed
+RESULT FAIL (2 failed, 0 blocked)
+make: *** [check] Error 1

@@ -1,0 +1,26 @@
+2026-12-01 CST | b677447 + acceptance working-tree changes
+A synthetic ReportLab 4.4.10 fixture was reused with the same Windows Python 3.12.3 test venv.
+pypdf 7.1.1 was installed with pip --target in the ignored .cache directory and injected via process-local PYTHONPATH.
+The original venv, requirements and business code were not changed. Both isolated images installed 7.1.1.
+
+pypdf 7.2.0 reportlab 4.4.10
+extract_text= 'Some disor-\nders.' nonempty_visitor_rows= [('Some disor-', 40.0, 700.0), ('ders.', 40.0, 684.0)]
+normalization_joins= 0
+pypdf 7.1.1 reportlab 4.4.10
+extract_text= 'Some disor-\nders.\n' nonempty_visitor_rows= [('Some disor-\n', 40.0, 700.0), ('ders.\n', 40.0, 684.0)]
+normalization_joins= 1
+6 passed, 1 warning in 2.35s
+targeted pytest exit=0
+
+COMMON-FUNCTIONS retest: same collection, ignore list and 80% floor as make check. Only JUnit output path differed.
+pypdf 7.1.1
+TOTAL                           5088    853    83%
+Required test coverage of 80% reached. Total coverage: 83.24%
+481 passed, 1 skipped, 1 warning in 231.87s (0:03:51)
+aligned COMMON-FUNCTIONS pytest exit=0
+
+Windows native skip: test_posix_rejects_world_readable_and_symlink_key (requires POSIX mode/symlink enforcement).
+Retested in the same isolated API image, Linux with --network none, no host mounts and temporary SQLite.
+Command: docker run --rm --network none -e APP_ENV=test -e TEST_DATABASE_URL= -e LITERA_DISABLE_DEVELOPER_MODEL=1 sha256:8f3e6af6db483939d4cdb09ecb0a9f6149cfcacbaa1bce6e27ce944b4e5a4c1e python -m pytest -q --tb=short tests/test_model_secrets.py::test_posix_rejects_world_readable_and_symlink_key
+1 passed, 1 warning in 1.17s
+Linux standalone pytest exit=0

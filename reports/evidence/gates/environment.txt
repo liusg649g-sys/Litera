@@ -1,0 +1,29 @@
+2026-12-01 CST | pre-submit acceptance setup
+Baseline: main b677447 + working-tree Dockerfile/INJ-03 edits. No branch movement.
+Preflight: no pre-existing make/pytest process. GNU Make 3.81 was installed but absent from the automation process PATH.
+Preflight health: existing litera nginx at 127.0.0.1:8080 returned 200. No listener at 127.0.0.1:8085.
+The former health block was resolved by provisioning an independent project with an IPv4 loopback bind on 8085, matching PUBLIC_ORIGIN and APITEST_BASE.
+Compose project name and explicit isolated env file were inherited by both make targets. No business env or data volumes were used.
+MySQL and PDF volumes: litera-finalcheck-20261201_mysql_data and litera-finalcheck-20261201_pdf_data.
+Built API and worker on pinned Python base sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217.
+MySQL server=8.4.11, migration head=0013_index_alignment. AI chat/embedding verification off. No keys used.
+The extraction worker and real database ran. Before the isolated shutdown, the existing 8080 service remained healthy and existing service start times still predated the checks.
+
+compose=litera-finalcheck-20261201 endpoint=http://127.0.0.1:8085/api/v1 (test project; no online environment)
+build: api extraction-worker nginx
+start isolated db; await a successful TCP SQL query
+isolated MySQL TCP query: PASS
+isolated API health: HTTP 200
+disposable synthetic accounts A/B: HTTP 201 for each
+GNU Make 3.81
+Python 3.12.3 pytest 9.1.1 pytest-cov 7.1.0
+isolated api image=sha256:8f3e6af6db483939d4cdb09ecb0a9f6149cfcacbaa1bce6e27ce944b4e5a4c1e
+isolated extraction-worker image=sha256:c02b22f704132a465a30d205288a177c5b129ce803bdf27b4d586026a6670629
+
+pip 26.3 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+No broken requirements found.
+pip 26.3 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+No broken requirements found.
+
+End of run: stopped only the litera-finalcheck-20261201 project. All four test containers exited.
+Both test volumes were retained. Existing 127.0.0.1:8080 health probe after test shutdown returned HTTP 200.

@@ -1,0 +1,10 @@
+  [GREEN] missing Origin -> 403 expected=403 actual=403
+  [GREEN] missing Origin error code expected=INVALID_ORIGIN actual=INVALID_ORIGIN
+  [GREEN] invalid Origin -> 403 expected=403 actual=403
+  [GREEN] invalid Origin error code expected=INVALID_ORIGIN actual=INVALID_ORIGIN
+  [GREEN] missing CSRF token -> 403 expected=403 actual=403
+  [GREEN] missing CSRF token error code expected=INVALID_CSRF_TOKEN actual=INVALID_CSRF_TOKEN
+  [GREEN] document still readable expected=200 actual=200
+  [GREEN] title unchanged expected=Litera API Test Fixture Paper actual=Litera API Test Fixture Paper
+  [GREEN] version unchanged expected=2 actual=2
+CASE inj03-csrf-origin-and-tokens GREEN 9/9

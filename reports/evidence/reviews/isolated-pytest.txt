@@ -1,0 +1,11 @@
+2026-11-25 | local test transcript excerpt | b677447
+Runtime: repository backend venv, disposable SQLite and PDF storage, translation stub
+Working directory: Litera/backend
+
+$env:TEST_DATABASE_URL = $null
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests/test_audit_outcomes.py tests/test_auth.py::test_authenticated_writes_need_csrf_and_origin tests/test_documents.py::test_duplicate_including_deleted_and_cross_user
+
+....                                                                     [100%]
+4 passed, 1 warning in 1.70s
+Exit code: 0
+Warning category: StarletteDeprecationWarning (TestClient/httpx).

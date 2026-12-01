@@ -1,0 +1,5 @@
+Windows pytest excludes its platform-only POSIX symlink/permissions case.
+Ran the unchanged case in the rebuilt isolated API image with no network, mounts, or external configuration.
+
+1 passed, 1 warning in 1.11s
+Windows POSIX skip covered in isolated Linux container: pytest exit=0
