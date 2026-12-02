@@ -54,20 +54,22 @@ Litera 面向个人研究者，解决读外文文献时"翻译、批注、回找
 
 ## 4 高风险三查
 
-- **并发**（脚本）：同一 PDF 连续两次提交 + worker 重试/崩溃恢复两条重复路径，断言 `extraction_jobs` 同 documentId+fileHash 仅一条生效、`extraction_results` 同版本仅一行。结果：第二次提交在 SHA-256 查重阶段即返回 409 `DUPLICATE_DOCUMENT`，不创建第二个任务；20 份变体并发上传队列排空后 `completed=32`、`queued=0`，无重复任务行。记录：`reports/risk-concurrency.md`
-- **事务**（脚本 + 代码核对）：停止消费者后提交任务、恢复后是否恰好执行一次；崩溃是否留下无人处理的孤儿任务。结果：`create_extraction_job` 与 `persist_extraction` 之间只有一次 `db.commit()`（`documents.py` L216–L221）；`stop extraction-worker` 期间任务停留 `queued`，`start` 后 1s 内拾取、10s 内 `completed`，结果表仍一行；手工置 `processing` 模拟崩溃后重启，日志 `Recovered 1 interrupted job(s) back to queued` 并完成。边界如实标注：文献行先提交，不变量是"任务存在 ⇒ 结果基础行存在"，投递为 at-least-once 而非严格 exactly-once。记录：`reports/risk-transaction.md`
-- **权限**（脚本）：A 账号的会话访问 B 的文献与提取结果，以及无会话访问。结果：跨用户与不存在 ID 返回同一个 404（先按 `user_id` 过滤再取数），无会话一律 401；用例 `apitest/cases/sec03-authz-write-404.ps1` 三条断言常驻。记录：`reports/risk-authz.md`
+本轮以 `57e50a0bf0638a9c975006405c8ee64419b74b67` 加本地测试补充运行隔离 SQLite 回归。
 
-三条均由脚本复跑，人工只在设计用例时确认"要断言什么"，判据确认后固化成用例。
+- **并发**：同账号两次并发提交相同 PDF，返回 201 和 409，任务及初始结果各 1 行。[并发记录](reports/risk-concurrency.md)
+- **事务**：已修复第 5 节原核查记录中的部分写入。上传补偿通过；旧提交窗口及新提交点的故障均整体回滚提取写入，保留原 PDF。重试、重复请求和完成写入版本一致，四表无重复。修复后专项回归 50 项通过。[事务记录](reports/risk-transaction.md)
+- **权限**：两个隔离账号验证私有文献详情、题录候选、PDF 原件。越权与不存在资源均返回同语义 404，匿名访问为 401。[权限记录](reports/risk-authz.md)
 
 ## 5 门禁与演示
 
-- **准入流程**：AI 初稿 → AI 自审（`docs/standards/` 逐类过）→ 脚本门禁（`make check` / `make check-security`）→ 人工确认（只确认机器判不了的需求意图，并补规则或用例）→ 合入 `main`
-- **验证命令**：2026-12-01 使用 pypdf 7.2.0 和更新网关配置的隔离栈复跑，`make check` 与 `make check-security` 均为 PASS、退出 0。单测 481 项通过，覆盖率 83.23%。普通接口 29 绿、0 红、0 跳过。SEC-05/06/07 均绿，安全动态用例 5/5。上轮的问答和翻译红项均复验通过。退出码和证据见[提交前验证](reports/handover.md#三提交前验证)
-- **先红后绿证据**：提交 `e6b57fb`（用例对齐真实契约，10 文件 +93/−38，跑批由红转绿）；历史依赖审计从 104 条降至 12 条。本轮固定 pip 版本后，独立产物扫描从 12 条降至 0 条，见[前后证据](reports/evidence/pip/)
-- **现状**：两个门禁命令已可复跑。当前 Git 快照无 `.github/workflows`，远程 `main` 分支保护、必过检查和外部 CI 的状态由负责人核实
-- **部署环境地址**：`<待填：对外可访问地址>`
-- **演示四步**：`POST /api/v1/auth/login` 取会话与 CSRF → `POST /api/v1/documents` 上传 PDF → `GET /api/v1/documents/{id}` 看到 `parseStatus` 由 `processing` 转 `completed` → 换另一个账号访问该文档，返回 404
+- **修复后回归**：在 `backend` 用临时 SQLite 和 PDF 目录运行 `python -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py`，50 项通过，退出 0。修复前的 XFAIL 和退出 1 保留为历史证据。[回归与运行证据](reports/evidence/three-risk-checks-20261202.txt)
+- **隔离 HTTP 演示**：临时 Uvicorn 实例在 `127.0.0.1:64660` 接收真实上传，返回 201；详情、候选题录和手动重复请求均返回 200。文献为 `processing`、任务为 `queued`，任务、结果、页、块各一行，均匹配文献版本。临时实例已停止。未运行独立 worker 或外部模型。
+- **本轮课程复验**：事务与迁移回归再次通过 50 项，退出 0。[回归输出](reports/evidence/course-offline-tests-20261202.txt)
+- **Compose 就绪**：独立项目镜像构建退出 0；新卷首次 `up --wait` 退出 1，API 日志出现 MySQL 连接被拒绝。分阶段重试后 db、API、nginx 健康，回环地址 18083 的登录和健康请求返回 200，MySQL 迁移为 `0013_index_alignment (head)`，镜像内 `pip check` 退出 0。隔离容器已停止，卷保留。[构建、启动与检查](reports/evidence/course-validation-20261202.txt)
+- **完整门禁**：本机未找到 Make，两项目标均未运行。依赖自洽检查和专项回归只覆盖各自的验证范围。12 月 1 日完整门禁 PASS 为[历史归档](reports/handover.md#三提交前验证)。当前版本的 worker 消费与恢复、远程 CI、分支保护、课件要求的告警触达、压测复测和录屏未验证或未执行。
+
+- **先红后绿**：历史固定 pip 版本后，独立产物扫描由 12 条降至 0 条。[扫描证据](reports/evidence/pip/)
+- **本地服务**：现有 5177 的登录页和健康接口只读探测返回 HTTP 200。该服务未重启，也未部署本次修复。
 
 ## 6 复盘
 

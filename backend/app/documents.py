@@ -205,27 +205,25 @@ def save_upload(file, owner_id, db, folder_id=None):
         db.commit()
         # ── 自动提取同步层（Layer 1 + Layer 2） ────────────────
         extraction_version = None
-        extraction_candidates = {}
         try:
             import io
             from .metadata_extraction import run_sync_layers
-            from .extraction import create_extraction_job, persist_extraction
+            from .extraction import create_extraction_job, find_current_job, persist_extraction
             from pypdf import PdfReader
             pdf_bytes = published.read_bytes()
             reader = PdfReader(io.BytesIO(pdf_bytes))
             layer1, layer2, page_texts, _ = run_sync_layers(reader)
-            file_hash = attachment.sha256
             db.expire_all()
-            doc_refreshed = db.get(Document, document_id)
-            job = create_extraction_job(db, owner_id, document_id, file_hash)
-            merged = persist_extraction(db, job, doc_refreshed, layer1, layer2, page_texts)
-            # Layer 3 已入队等 worker 消费；置 processing 让前端进入轮询，直到 worker 置 completed/failed
-            if doc_refreshed is not None:
+            doc_refreshed, doc_file = owned_document(db, owner_id, document_id, lock=True)
+            job = find_current_job(db, doc_refreshed, doc_file.sha256)
+            if job is None:
+                job = create_extraction_job(db, owner_id, document_id, doc_file.sha256)
+                persist_extraction(db, job, doc_refreshed, layer1, layer2, page_texts)
                 doc_refreshed.parse_status = "processing"
-                db.commit()
+            db.commit()
             extraction_version = job.version_id
-            extraction_candidates = merged.get("metadata", {})
         except Exception as exc:
+            db.rollback()
             logging.warning("Sync extraction layers failed for %s: %s", document_id, exc)
         # ── 自动提取结束 ────────────────────────────────────────
         # Return database-normalized timestamps (MySQL DATETIME has second precision).

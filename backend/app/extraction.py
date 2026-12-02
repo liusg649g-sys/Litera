@@ -106,18 +106,17 @@ def backfill_document_metadata(db: Session, doc: Document, new_merged: dict,
     return updated_fields
 
 
-def create_extraction_job(db: Session, owner_id: str, document_id: str, file_hash: str) -> ExtractionJob:
-    """创建新的 extraction_job；同 documentId+fileHash 已有 completed job 时复用版本。"""
-    existing = db.scalar(select(ExtractionJob).where(
-        ExtractionJob.owner_id == owner_id,
-        ExtractionJob.document_id == document_id,
+def find_current_job(db: Session, doc: Document, file_hash: str) -> ExtractionJob | None:
+    return db.scalar(select(ExtractionJob).where(
+        ExtractionJob.owner_id == doc.owner_id,
+        ExtractionJob.document_id == doc.id,
         ExtractionJob.file_hash == file_hash,
-        ExtractionJob.status == "completed",
-    ).order_by(ExtractionJob.created_at.desc()))
-    if existing:
-        return existing
+        ExtractionJob.version_id == doc.extraction_version,
+        ExtractionJob.status.in_(["queued", "processing", "completed"]),
+    ))
 
-    # 创建新版本
+
+def create_extraction_job(db: Session, owner_id: str, document_id: str, file_hash: str) -> ExtractionJob:
     version_id = str(uuid.uuid4())
     now = _now()
     job = ExtractionJob(
@@ -232,30 +231,22 @@ def persist_extraction(db: Session, job: ExtractionJob, doc: Document,
     ))
     db.flush()
 
-    # 原子入库 pages/chunks/results（Layer 1+2 已完成，Layer 3 交给 worker）。
-    # job.status 保持 queued，attempts 保持 0，next_retry_at 保持 now（worker 立即可消费）。
-    db.commit()
-
-    # 更新 Document 的 extraction_version；parse_status 不动，等 worker 最终完成时置 completed/failed。
-    db.refresh(job)
-    doc = db.get(Document, job.document_id)
-    if doc:
-        db.refresh(doc)  # 重试路径下会话可能持有旧状态，刷新后再做字段级保护比较
-        # 重试场景：取旧版本自动写入的候选值，用于字段级保护比较
-        prev_candidates: dict = {}
-        if doc.extraction_version and doc.extraction_version != job.version_id:
-            old_result = db.scalar(select(ExtractionResult).where(
-                ExtractionResult.owner_id == job.owner_id,
-                ExtractionResult.document_id == doc.id,
-                ExtractionResult.extraction_version == doc.extraction_version,
-            ))
-            if old_result:
-                prev_candidates = old_result.candidates or {}
-        doc.extraction_version = job.version_id
-        # Layer 1+2 就先把已知的题录字段写入，便于用户立即看到
-        backfill_document_metadata(db, doc, merged["metadata"], prev_candidates)
-        doc.updated_at = now
-        db.commit()
+    # The caller commits the queue entry, extraction data and document state together.
+    db.refresh(doc)
+    # 重试场景：取旧版本自动写入的候选值，用于字段级保护比较
+    prev_candidates: dict = {}
+    if doc.extraction_version and doc.extraction_version != job.version_id:
+        old_result = db.scalar(select(ExtractionResult).where(
+            ExtractionResult.owner_id == job.owner_id,
+            ExtractionResult.document_id == doc.id,
+            ExtractionResult.extraction_version == doc.extraction_version,
+        ))
+        if old_result:
+            prev_candidates = old_result.candidates or {}
+    doc.extraction_version = job.version_id
+    # Layer 1+2 就先把已知的题录字段写入，便于用户立即看到
+    backfill_document_metadata(db, doc, merged["metadata"], prev_candidates)
+    doc.updated_at = now
 
     return merged
 
@@ -411,44 +402,35 @@ def create_extraction_router(current_session, require_csrf) -> APIRouter:
 
     @router.post("/documents/{document_id}/extract")
     async def trigger_extraction(document_id: str, session: LoginSession = Depends(require_csrf), db: Session = Depends(get_db)):
-        """手动触发或重试提取：把 job 置 queued + next_retry_at=NOW()，由 extraction-worker 立即消费。
-        api 进程不再同步执行 Layer 1+2 或 Layer 3（见 persist_extraction 注释）。
-        """
-        doc, doc_file = owned_document(db, session.user_id, document_id)
-        job = create_extraction_job(db, session.user_id, doc.id, doc_file.sha256)
-        now = _now()
-
-        if job.status == "completed":
-            # 复用已完成版本：pages/results 已在该版本下落库，只需要重跑 Layer 3。
-            # 把旧 job 重新入队，attempts 保留原值（worker 消费时 bump），立即调度。
-            job.status = "queued"
-            job.next_retry_at = now
-            job.error_code = None
-            job.updated_at = now
-            doc.parse_status = "processing"
-            db.commit()
-            return {"status": "triggered", "version": job.version_id, "jobStatus": "queued"}
-
-        # 新任务（首次或上次失败）：create_extraction_job 已创建 queued job，
-        # persist_extraction 会写 Layer 1+2 的 pages/chunks/results，之后 job 保持 queued 等 worker。
-        # 但旧 job 可能没有 pages/chunks（上次失败在 Layer 1+2 之前），这里补跑一次。
-        has_pages = db.scalar(select(DocumentPage).where(
-            DocumentPage.owner_id == session.user_id,
-            DocumentPage.document_id == doc.id,
-            DocumentPage.extraction_version == job.version_id,
-        ).limit(1))
-        if not has_pages:
+        """Prepare a new extraction or requeue an already completed version."""
+        owner_id = session.user_id
+        doc, doc_file = owned_document(db, owner_id, document_id, lock=True)
+        job = find_current_job(db, doc, doc_file.sha256)
+        if job is None:
+            storage_key = doc_file.storage_key
+            db.rollback()  # Release the read transaction before PDF parsing.
             import io
             from pypdf import PdfReader
             try:
-                pdf_path = storage_path(doc_file.storage_key)
-                reader = PdfReader(io.BytesIO(pdf_path.read_bytes()))
+                reader = PdfReader(io.BytesIO(storage_path(storage_key).read_bytes()))
                 layer1, layer2, page_texts, _ = run_sync_layers(reader)
             except Exception as exc:
                 raise HTTPException(status_code=422, detail={
                     "code": "EXTRACTION_PDF_READ_ERROR", "message": f"PDF 读取失败: {exc}"})
+            doc, doc_file = owned_document(db, owner_id, document_id, lock=True)
+            job = find_current_job(db, doc, doc_file.sha256)
+        if job is None:
+            job = create_extraction_job(db, owner_id, doc.id, doc_file.sha256)
             persist_extraction(db, job, doc, layer1, layer2, page_texts)
-            # persist_extraction 里 job.next_retry_at 保持 create_extraction_job 写的 now，OK
+        elif job.status != "completed":
+            return {"status": "triggered", "version": job.version_id, "jobStatus": job.status}
+        else:
+            # Keep the existing versions and attempts when requeueing Layer 3.
+            now = _now()
+            job.status = "queued"
+            job.next_retry_at = now
+            job.error_code = None
+            job.updated_at = now
         doc.parse_status = "processing"
         db.commit()
         return {"status": "triggered", "version": job.version_id, "jobStatus": "queued"}

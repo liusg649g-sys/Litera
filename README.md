@@ -19,7 +19,7 @@
 
 八类规范按老师顺序整理：[规范索引](docs/standards/README.md)。涵盖产品、后端、安全、测试、部署运维、AI应用、数据、评审与完成定义。长期入口为[AGENTS.md](AGENTS.md)，重复审查使用[规范审查技能](.agents/skills/litera-standards-review/SKILL.md)。
 
-规范中的实现状态以本仓源码为准。六个模块均已合入本仓库：翻译、笔记、个人模型、题录自动提取（MySQL 队列表 + 独立 extraction-worker 异步消费）与 AI 问答（RAG 检索 + 引用核验）均已实现并验收。
+规范中的实现状态以本仓源码为准。AGENTS.md 关于 05/06 尚未接入的说明对应历史快照，当前源码包含题录提取及其独立 worker、AI 问答与 RAG，迁移链已到 0013。验收和门禁结果应按对应版本及环境查阅。
 
 密钥泄露由部署实例持有人按[处置与轮换步骤](docs/standards/3-security.md#机密泄露处置与轮换)处理，不能只删除文件或重生成.env。适用测试/检查入口见[测试规范](docs/standards/4-testing.md)与[评审规范](docs/standards/8-review-specification.md#3-当前可用检查入口)，未合并的脚本不可直接照抄执行。
 
@@ -46,6 +46,49 @@
 - **不支持**：OCR、加密PDF、跨用户共享及文件夹/批量导入。
 
 具体交付状态、验收边界和历史问题见[开发交接](HANDOFF.md)及[开发记录](docs/development/2026-10-20-delivery.md)。
+
+## Windows PowerShell 本地开发（非 Docker）
+
+使用 Python 3.12、Node.js 和 npm。首次准备依赖时从项目根目录执行。
+
+```powershell
+if (!(Test-Path backend/.venv/Scripts/python.exe)) { py -3.12 -m venv backend/.venv }
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+Push-Location frontend
+npm ci
+Pop-Location
+```
+
+本地启动器使用 `.cache/local-site` 下的独立 SQLite、PDF 目录及自动生成的会话密钥，启动时升级该 SQLite 的迁移。已有测试数据时，先备份数据库和文件；已有实例时先查状态。本地启动器不读取仓库 `.env`，也不启动独立题录 worker。需要 Compose 配置的环境按下节使用配置模板，在本机填写凭据。
+
+```powershell
+.\scripts\local-site.ps1 status
+.\scripts\local-site.ps1 start
+Invoke-WebRequest http://127.0.0.1:5177/login
+Invoke-WebRequest http://127.0.0.1:5177/api/v1/health
+# 仅当需要停止本地实例时执行，数据库及 PDF 会保留。
+.\scripts\local-site.ps1 stop
+```
+
+登录地址为 <http://127.0.0.1:5177/login>。开发测试使用独立账号；本地配置、密钥、SQLite 和上传文件留在本机。
+
+无 Docker 的专项验证从根目录启动。pytest fixture 创建临时 SQLite 与 PDF 目录。
+
+```powershell
+Remove-Item Env:TEST_DATABASE_URL -ErrorAction SilentlyContinue
+$env:LITERA_DISABLE_DEVELOPER_MODEL = '1'
+Push-Location backend
+.\.venv\Scripts\python.exe -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py
+Pop-Location
+```
+
+[本轮核查与已知事务失败](reports/risk-transaction.md)附退出码和单独复现命令。完整 `make check` / `make check-security` 使用后文所述的隔离开发栈和专用测试账号，接口检查会写入测试数据；安全门禁会调用 Docker。
+
+### 隔离验收的配置与证据
+
+默认 Compose 项目为 `litera-new`，入口默认使用 8080，`mysql_data` 和 `pdf_data` 随项目命名。并行验收请使用独立项目名、独立环境文件和空闲回环端口；用 Compose override 将 nginx 端口绑定到 `127.0.0.1`。门禁子脚本含直接的 `docker compose` 调用，须让子进程继承相同的项目名、Compose 文件与环境文件，并将 `APITEST_BASE` 指向独立 API。配置专用测试账号，避免回退到其他环境的本机配置。
+
+本轮记录了全新 MySQL 卷首次启动时 API 连接被拒绝，以及后续仅在隔离容器内分阶段启动成功。就绪检查使用 `docker compose ps` 和 `GET /api/v1/health`；首次启动失败时保留日志与卷，先核对对应项目的数据库和 API 就绪状态。[隔离命令和结果](reports/evidence/course-validation-20261202.txt)
 
 ## Windows CMD 启动
 

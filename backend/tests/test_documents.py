@@ -1,5 +1,6 @@
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
@@ -184,11 +185,27 @@ def test_upload_fields_and_openapi(logged, pdf):
 def test_concurrent_duplicate_single_file(logged, pdf):
     cookies = dict(logged.cookies)
     headers = dict(logged.headers)
+    from app.models import ExtractionJob, ExtractionResult
+
+    start = Barrier(2)
+
     def submit(_):
         with TestClient(app, headers=headers, cookies=cookies) as caller:
-            return upload(caller, pdf).status_code
+            start.wait(timeout=10)
+            response = upload(caller, pdf)
+            return response.status_code, response.json()
+
     with ThreadPoolExecutor(max_workers=2) as pool:
-        assert sorted(pool.map(submit, range(2))) == [201, 409]
+        created, duplicate = sorted(pool.map(submit, range(2)), key=lambda item: item[0])
+    assert [created[0], duplicate[0]] == [201, 409]
+    assert duplicate[1]["error"]["code"] == "DUPLICATE_DOCUMENT"
+    with SessionLocal() as db:
+        job = db.scalars(select(ExtractionJob)).one()
+        result = db.scalars(select(ExtractionResult)).one()
+        assert job.document_id == result.document_id == created[1]["id"]
+        assert job.file_hash == hashlib.sha256(pdf).hexdigest()
+        assert job.version_id == result.extraction_version
+        assert job.status == "queued"
     assert logged.get("/api/v1/documents").json()["total"] == 1
     assert len(list(documents.settings.pdf_storage_root.iterdir())) == 1
 
@@ -288,3 +305,108 @@ def test_upload_refresh_failure_preserves_committed_document_and_pdf(logged, pdf
     assert logged.get(f'/api/v1/documents/{doc["id"]}').json() == doc
     assert logged.get(f'/api/v1/documents/{doc["id"]}/content').content == pdf
     assert upload(logged, pdf).status_code == 409
+
+
+@pytest.mark.parametrize("phase", ["before-version", "before-commit"])
+def test_extraction_enqueue_rolls_back_after_flush(logged, pdf, monkeypatch, phase):
+    from app import extraction, metadata_extraction, rag
+    from app.models import DocumentChunk, DocumentPage, ExtractionJob, ExtractionResult
+
+    persist = extraction.persist_extraction
+    models = (ExtractionJob, ExtractionResult, DocumentPage, DocumentChunk)
+
+    def run_sync_layers(reader):
+        return (
+            metadata_extraction.LayerResult(layer="metadata"),
+            metadata_extraction.LayerResult(layer="heuristic"),
+            ["Synthetic rollback fixture."],
+            None,
+        )
+
+    def counts(db):
+        return [db.scalar(select(func.count()).select_from(model)) for model in models]
+
+    observed = []
+
+    def fail(db, *args):
+        observed.append(counts(db))
+        raise RuntimeError("injected at extraction write boundary")
+
+    def fail_at_commit(db, *args):
+        persist(db, *args)
+        monkeypatch.setattr(db, "commit", lambda: fail(db))
+
+    monkeypatch.setattr(metadata_extraction, "run_sync_layers", run_sync_layers)
+    monkeypatch.setattr(extraction, "run_sync_layers", run_sync_layers)
+    monkeypatch.setattr(rag, "trigger_index_build", lambda *args: None)
+    with monkeypatch.context() as fault:
+        if phase == "before-version":
+            fault.setattr(extraction, "backfill_document_metadata", fail)
+        else:
+            fault.setattr(extraction, "persist_extraction", fail_at_commit)
+        response = upload(logged, pdf)
+    assert response.status_code == 201
+    document_id = response.json()["id"]
+    assert observed == [[1, 1, 1, 1]]
+    with SessionLocal() as db:
+        assert counts(db) == [0, 0, 0, 0]
+        assert db.get(Document, document_id).extraction_version is None
+        assert db.scalar(select(func.count()).select_from(DocumentFile)) == 1
+    assert logged.get(f"/api/v1/documents/{document_id}/content").content == pdf
+
+    url = f"/api/v1/documents/{document_id}/extract"
+    retry = logged.post(url)
+    assert retry.status_code == 200
+    version = retry.json()["version"]
+    assert retry.json()["jobStatus"] == "queued"
+    replay = logged.post(url)
+    assert replay.status_code == 200
+    assert replay.json() == retry.json()
+
+    def assert_version(db, job_status, parse_status):
+        doc = db.get(Document, document_id)
+        assert (doc.extraction_version, doc.parse_status) == (version, parse_status)
+        job = db.scalars(select(ExtractionJob)).one()
+        assert (job.document_id, job.version_id, job.status) == (document_id, version, job_status)
+        for model in models[1:]:
+            row = db.scalars(select(model)).one()
+            assert (row.document_id, row.extraction_version) == (document_id, version)
+        return job
+
+    with SessionLocal() as db:
+        job = assert_version(db, "queued", "processing")
+        extraction.mark_job_completed_with_llm(
+            db, job, metadata_extraction.LayerResult(layer="llm"), []
+        )
+    with SessionLocal() as db:
+        assert_version(db, "completed", "completed")
+
+    requeue = logged.post(url)
+    assert requeue.status_code == 200
+    assert requeue.json()["version"] == version
+    with SessionLocal() as db:
+        assert_version(db, "queued", "processing")
+
+
+def test_private_document_and_extraction_hide_resource_existence(logged, pdf):
+    created = upload(logged, pdf, "private-fixture.pdf")
+    assert created.status_code == 201
+    document_id = created.json()["id"]
+    missing_id = "00000000-0000-0000-0000-000000000000"
+    headers = {"Origin": logged.headers["Origin"]}
+    with TestClient(app, headers=headers) as other, TestClient(app, headers=headers) as anonymous:
+        assert register(other, "other@example.com").status_code == 201
+        assert login(other, "other@example.com").status_code == 200
+        for suffix in ("", "/extraction-candidates", "/content"):
+            url = f"/api/v1/documents/{document_id}{suffix}"
+            assert logged.get(url).status_code == 200
+            denied = other.get(url)
+            missing = other.get(f"/api/v1/documents/{missing_id}{suffix}")
+            assert denied.status_code == missing.status_code == 404
+            denied_body, missing_body = denied.json(), missing.json()
+            denied_body.pop("requestId")
+            missing_body.pop("requestId")
+            assert denied_body == missing_body
+            assert document_id not in denied.text
+            assert "private-fixture" not in denied.text
+            assert anonymous.get(url).status_code == 401

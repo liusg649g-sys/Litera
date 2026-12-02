@@ -1,41 +1,20 @@
-# 高风险三查 · 并发 · Litera（判据三：重复提交 / 重复投递只出一份结果）
+# 高风险核查 · 并发
 
-**用什么手段查**：幂等接口用例（同一 PDF 连续两次提交）+ worker 重复投递路径实测，真实复现于 Compose 环境（提交号 000b364，2026-11-04）。
+**目标与判据**
+同一账号同时提交同一 PDF 时，上传接口应只接受一次，另一次返回 409 `DUPLICATE_DOCUMENT`。新会话检查文献、PDF、提取任务和初始结果各一份，任务与结果版本相同。
 
-**查了什么**：题录提取改为异步任务与消息队列后，两条重复路径是否都只产出一份结果——
-1. 入口侧：同一用户重复提交同一 PDF（并发生产消息）
-2. 消费侧：worker 重试、崩溃恢复导致的同一任务被重复投递/重复执行
+**步骤与实测**
+[test_concurrent_duplicate_single_file](../backend/tests/test_documents.py) 复用登录与上传 fixture。两个独立客户端使用同一测试会话和 CSRF，在屏障后并发发送同样的 PDF，共 2 个请求、1 轮。通过，响应为 201 和 409。数据库精确读取到 1 条 queued 任务和 1 条结果，文献 ID 一致，任务文件哈希等于测试 PDF 的 SHA-256，版本匹配。文献列表与文件目录各一项。
 
-**判据**：
-- `extraction_jobs` 中同一 documentId + fileHash 仅有一条生效记录
-- `extraction_results` 中同一 extractionVersion 仅一行；重复执行只更新同一行，attempts 可递增但题录值不变
-- 前端 GET /api/v1/documents/{id} 只展示一份题录
+静态定位见 [documents.py](../backend/app/documents.py) 的 `save_upload` 和 [extraction.py](../backend/app/extraction.py) 的 `create_extraction_job`。本轮未验证 MySQL 并发锁行为、worker 重投递或崩溃恢复。旧版连续上传和 worker 恢复证据保留在[审核记录](review-04.md)。
 
-**结果**（实测）：
-- **重复提交**：2026-11-04 实测第二次 POST 同一 PDF 返回 **409 DUPLICATE_DOCUMENT**（`error.code=DUPLICATE_DOCUMENT`）——在 SHA-256 查重阶段即幂等拒绝，根本不创建第二个 ExtractionJob，比「复用已完成 job」更强。同 hash 并发由上传端点 `db.flush()` + 唯一约束序列化（documents.py L197-198 注释处）
-- **重复投递**：worker 对同一 job 的重试/恢复重跑只 UPDATE 同一 job 行与同一 results 行；崩溃恢复实测（2026-11-04）：processing 孤儿 job 被回收重排队后再次执行至 completed，attempts=0，无第二行结果
-- 20 份变体并发上传队列排空后核对：completed=32、queued=0，无重复任务行
+本轮基线为 `57e50a0bf0638a9c975006405c8ee64419b74b67`，分支 `delivery/translation-notes-20261026`，加本地测试补充。2026-12-02 在 Windows、Python 3.12.3、SQLite 3.45.1 下运行。测试使用 FastAPI TestClient、Alembic 初始化的临时 SQLite、临时 PDF 目录、合成 PDF 和测试账号。原 5177 服务及其数据不参与。实际输出和退出码见[本轮证据](evidence/three-risk-checks-20261202.txt)。
 
-**复测命令**（演示机器可原样再跑）：
+从项目根目录打开 PowerShell。
 
-```bash
-# 自动化版本（fixture 语料齐备后）：
-pytest -v backend/tests/test_metadata_extraction_async.py::test_no_duplicate_results_on_retry
-# 断言：第二次提交返回 409 且 error.code == "DUPLICATE_DOCUMENT"
-
-# 手动版（口令由执行者填入；先登录取 jar 与 csrfToken）：
-curl -s -c jar -H "Origin: http://localhost:8085" -H "Content-Type: application/json" \
-  -d '{"email":"<账号>","password":"<口令>"}' http://localhost:8085/api/v1/auth/login
-TOKEN=<登录响应中的 csrfToken>
-curl -s -o /dev/null -w "%{http_code}\n" -b jar -H "Origin: http://localhost:8085" -H "x-csrf-token: $TOKEN" \
-  -F "file=@same.pdf;type=application/pdf" http://localhost:8085/api/v1/documents   # 期望 201
-curl -s -b jar -H "Origin: http://localhost:8085" -H "x-csrf-token: $TOKEN" \
-  -F "file=@same.pdf;type=application/pdf" http://localhost:8085/api/v1/documents   # 期望 409 + DUPLICATE_DOCUMENT
-
-# 任务表核对（期望同一文档只有一条 job）：
-docker compose exec db mysql -ulitera -p"$MYSQL_PASSWORD" litera \
-  -e "SELECT document_id, file_hash, COUNT(*) FROM extraction_jobs GROUP BY document_id, file_hash HAVING COUNT(*)>1;"
-# 期望输出：空集
+```powershell
+Remove-Item Env:TEST_DATABASE_URL -ErrorAction SilentlyContinue
+$env:LITERA_DISABLE_DEVELOPER_MODEL = '1'
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q tests/test_documents.py -k 'concurrent_duplicate_single_file'
 ```
-
-要点：本条是最终报告「高风险三查 · 并发」的直接来源——幂等性由入口查重（409）+ 唯一约束序列化（生产侧）与同行更新（消费侧）共同保证，两条路径都有可复跑的命令。

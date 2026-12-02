@@ -1,0 +1,188 @@
+2026-12-02 Asia/Shanghai | Windows | HEAD 57e50a0bf0638a9c975006405c8ee64419b74b67 + local test diff | temporary SQLite/PDF | Docker unused
+3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]
+SQLite 3.45.1
+python -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py
+.............................................x....                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\�о���\�γ�\��������������������ʵ��\��ҵ\С����ҵ\Litera-git\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+XFAIL tests/test_documents.py::test_extraction_enqueue_rolls_back_after_flush[after-commit] - first extraction commit survives failure before publishing the document version
+49 passed, 1 xfailed, 1 warning in 24.94s
+exit=0
+python -m pytest -q --tb=short --runxfail tests/test_documents.py -k after-commit
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_extraction_enqueue_rolls_back_after_flush[after-commit] _________
+tests\test_documents.py:349: in test_extraction_enqueue_rolls_back_after_flush
+    assert (counts, version) == ([0, 0, 0, 0], None)
+E   assert ([1, 1, 1, 1], None) == ([0, 0, 0, 0], None)
+E
+E     At index 0 diff: [1, 1, 1, 1] != [0, 0, 0, 0]
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+WARNING  root:documents.py:229 Sync extraction layers failed for 63718413-a4cb-4829-a73b-f123e7f33904: injected at extraction commit boundary
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\�о���\�γ�\��������������������ʵ��\��ҵ\С����ҵ\Litera-git\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_documents.py::test_extraction_enqueue_rolls_back_after_flush[after-commit]
+1 failed, 46 deselected, 1 warning in 2.38s
+exit=1
+git -c core.safecrlf=false diff --check: exit=0
+Report sections 1-3 and 6 unchanged; delivery links resolve: exit=0
+Invoke-WebRequest read-only checks on existing service:
+http://127.0.0.1:5177/login HTTP 200
+http://127.0.0.1:5177/api/v1/health HTTP 200
+
+2026-12-02 | atomic extraction repair | HEAD 57e50a0bf0638a9c975006405c8ee64419b74b67 + local fix | Windows/Python 3.12.3/SQLite 3.45.1 | backend cwd | temporary SQLite/PDF | TEST_DATABASE_URL unset
+python -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py
+..................................................                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <repo-root>\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+50 passed, 1 warning in 21.49s
+exit=0
+
+Final rerun after adding active-version replay coverage (same environment and backend cwd)
+python -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py
+..................................................                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <repo-root>\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+50 passed, 1 warning in 21.24s
+exit=0
+Final git diff --check: exit=0
+Existing 5177 service, independent read-only probes: /login HTTP 200; /api/v1/health HTTP 200.
+No runtime restart or deployment. No MySQL/worker/external model verification.
+
+2026-12-02 | isolated HTTP runtime | HEAD 57e50a0bf0638a9c975006405c8ee64419b74b67 + transaction working-tree diff
+PowerShell from repository root: pass the following script on stdin to backend/.venv/Scripts/python.exe -
+import io
+import os
+from pathlib import Path
+import secrets
+import socket
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+
+root = Path.cwd().resolve()
+with tempfile.TemporaryDirectory(prefix="litera-runtime-") as scratch:
+    data = Path(scratch)
+    db = data / "runtime.db"
+    pdfs = data / "pdfs"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        address = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        os.environ.update(
+            DATABASE_URL="sqlite:///" + db.as_posix(), PDF_STORAGE_ROOT=str(pdfs),
+            PUBLIC_ORIGIN=address, SESSION_SECRET=secrets.token_hex(32),
+            APP_ENV="test", COOKIE_SECURE="false", LITERA_DISABLE_DEVELOPER_MODEL="1",
+            AI_BASE_URL="", AI_API_KEY="", AI_MODEL="", AI_MODEL_VERIFIED="false",
+        )
+        os.chdir(data)
+        try:
+            sys.path.insert(0, str(root / "backend"))
+            from alembic import command
+            from alembic.config import Config
+            from app.config import get_settings
+            from app.database import engine
+            import httpx
+            from reportlab.pdfgen import canvas
+            import uvicorn
+
+            settings = get_settings()
+            assert Path(engine.url.database).resolve() == db.resolve()
+            assert settings.pdf_storage_root.resolve() == pdfs.resolve()
+            cfg = Config(str(root / "backend" / "alembic.ini"))
+            cfg.set_main_option("script_location", str(root / "backend" / "migrations"))
+            command.upgrade(cfg, "head")
+            server = uvicorn.Server(uvicorn.Config("app.main:app", log_level="warning"))
+            thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+            thread.start()
+            try:
+                deadline = time.monotonic() + 20
+                while not server.started:
+                    assert thread.is_alive() and time.monotonic() < deadline, "Uvicorn startup failed"
+                    time.sleep(.05)
+                print(f"Temporary API: {address}")
+                fixture = io.BytesIO()
+                pdf = canvas.Canvas(fixture)
+                pdf.setTitle("Litera isolated extraction fixture")
+                pdf.drawString(48, 720, "Litera isolated extraction fixture for version and queue verification.")
+                pdf.save()
+                payload = fixture.getvalue()
+                with httpx.Client(base_url=address, headers={"Origin": address}, trust_env=False) as client:
+                    assert client.get("/api/v1/health").status_code == 200
+                    account = {"email": "runtime@example.com", "password": secrets.token_urlsafe(24)}
+                    assert client.post("/api/v1/auth/register", json={**account, "displayName": "Runtime"}).status_code == 201
+                    login = client.post("/api/v1/auth/login", json=account)
+                    assert login.status_code == 200
+                    client.headers["X-CSRF-Token"] = login.json()["csrfToken"]
+                    upload = client.post("/api/v1/documents", files={"file": ("fixture.pdf", payload, "application/pdf")})
+                    assert upload.status_code == 201, upload.status_code
+                    doc = upload.json()
+                    path = "/api/v1/documents/" + doc["id"]
+                    version = doc["extractionVersion"]
+                    assert version and doc["parseStatus"] == "processing"
+                    detail = client.get(path)
+                    candidates = client.get(path + "/extraction-candidates")
+                    replay = client.post(path + "/extract")
+                    assert detail.status_code == candidates.status_code == replay.status_code == 200
+                    assert detail.json()["extractionVersion"] == candidates.json()["extractionVersion"] == replay.json()["version"] == version
+                    assert detail.json()["parseStatus"] == "processing"
+                    assert candidates.json()["jobStatus"] == replay.json()["jobStatus"] == "queued"
+                    assert candidates.json()["metadata"]["title"]["value"] == "Litera isolated extraction fixture"
+                    assert client.get(path + "/content").content == payload
+                from contextlib import closing
+                with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as store:
+                    for table, column in (("extraction_jobs", "version_id"), ("extraction_results", "extraction_version"),
+                                          ("document_pages", "extraction_version"), ("document_chunks", "extraction_version")):
+                        rows = store.execute(f"SELECT document_id, {column} FROM {table}").fetchall()
+                        assert rows == [(doc["id"], version)], (table, len(rows))
+                        print(f"{table}: 1 matching row")
+                    assert store.execute("SELECT status FROM extraction_jobs").fetchone() == ("queued",)
+                    assert store.execute("SELECT extraction_version, parse_status FROM documents").fetchone() == (version, "processing")
+                    print("health=200 register=201 login=200 upload=201 detail=200 candidates=200 extract-replay=200")
+                    print("document=processing job=queued candidate title and PDF bytes verified; same version in HTTP and SQLite")
+            finally:
+                server.should_exit = True
+                thread.join(timeout=10)
+                assert not thread.is_alive(), "Temporary Uvicorn did not stop"
+                engine.dispose()
+                print("Temporary Uvicorn stopped")
+        finally:
+            os.chdir(root)
+print("Temporary SQLite and PDF directory removed")
+Output:
+Temporary API: http://127.0.0.1:64660
+extraction_jobs: 1 matching row
+extraction_results: 1 matching row
+document_pages: 1 matching row
+document_chunks: 1 matching row
+health=200 register=201 login=200 upload=201 detail=200 candidates=200 extract-replay=200
+document=processing job=queued candidate title and PDF bytes verified; same version in HTTP and SQLite
+Temporary Uvicorn stopped
+Temporary SQLite and PDF directory removed
+exit=0
+make check: NOT RUN. Full dynamic gate includes apitest/cases/extr-stop-start.ps1, which stops/starts Compose extraction-worker. Default APITEST_BASE targets localhost:8080.
+make check-security: NOT RUN. scripts/check_security.ps1 invokes docker compose version/ps/exec. No Make gate exit code for this run.
+Get-NetTCPConnection: no listener on temporary TCP 64660.
+http://127.0.0.1:5177/login HTTP 200
+http://127.0.0.1:5177/api/v1/health HTTP 200
+git diff --check: exit=0

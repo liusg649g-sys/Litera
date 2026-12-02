@@ -1,45 +1,33 @@
-# 高风险三查 · 事务 · Litera（写入同事务；停消费者 → 恢复后恰好投递一次、无孤儿任务）
+# 高风险核查 · 事务
 
-**用什么手段查**：代码核对提交边界 + 消费者起停/崩溃两类实测，真实复现于 Compose 环境（提交号 000b364，2026-11-04）。
+**目标与判据**
 
-**查了什么**：
-1. 提取任务记录（extraction_jobs）与提取结果记录（document_pages / document_chunks / extraction_results）是否同一事务写入
-2. 消费者停止期间提交任务，恢复后是否恰好被投递执行一次
-3. 消费者崩溃是否留下永远无人处理的孤儿任务
+上传主事务失败后不得留下文献或文件。文献和附件已提交后，提取阶段若在发布版本前失败，应保留原文献和 PDF，回滚任务、结果、页、块及版本指针。重试应创建一套完整记录，重复请求应复用当前排队版本。
 
-**判据**：
-- `create_extraction_job`（flush）与 `persist_extraction`（flush pages/chunks/results）之后只有一次 `db.commit()`——同事务，任务存在则结果基础行必然存在
-- `stop extraction-worker` → 提交 → 任务停留 queued；`start` 后自动执行至 completed，全程只完成一次，结果表仍一行
-- 卡在 processing 的孤儿任务被 worker 启动回收重新入队，队列最终无残留
+**根因与修复**
 
-**结果**（实测）：
+旧版 `persist_extraction` 先提交任务、结果、页、块，再提交文献版本和题录，上传入口另行提交解析状态。历史故障注入在前两次提交之间复现了四表各 1 行、文献版本为空，`--runxfail` 退出 1。
 
-| 判据 | 实测（2026-11-04） | 判定 |
-| --- | --- | --- |
-| 任务+结果同事务 | documents.py L216–L221：`create_extraction_job` → `persist_extraction` → 单次 `db.commit()`；Nature DQN 13 页论文一次落齐 13 页 pages、91 块 chunks（05 验收 6.1），未见半套数据 | 绿 |
-| 停消费者提交 → 恢复恰好一次 | `docker compose stop extraction-worker` → POST /extract 返回 `{jobStatus:"queued"}` → DB 确认 queued 停留 → `start` 后 **1s 内拾取、10s 内 completed**，extraction_results 仍一行，无需重新提交 | 绿 |
-| 无孤儿任务 | 手动把 completed job 置 processing 模拟崩溃 → `restart` → 日志 `Recovered 1 interrupted job(s) back to queued` → 1s 内重新拾取至 completed；20 份并发上传后排空核对 queued=0 | 绿 |
+现在 [persist_extraction](../backend/app/extraction.py) 只写入数据并更新文献版本，由上传和手动提取入口共同采用单次提交，包含题录和 `processing` 状态。已保存的原始文献与附件仍独立提交。PDF 读取和解析在提取写事务前完成。当前排队或执行中的任务被复用，已完成的当前版本可按原逻辑重新排队。Layer 3 的结果更新与完成状态仍在模型调用结束后同一次提交。
 
-**边界说明（如实）**：文献/附件行在更早的 `db.commit()`（documents.py L201）先行提交——必须先有文档行，任务才能引用；因此不变量是「任务存在 ⇒ 结果基础行存在」，反向不成立（提取层异常时文档在、任务不在，响应不含 extractionVersion，前端不进入轮询）。「恰好投递一次」是 at-least-once 投递 + 同行更新产生的实际效果，不是严格 exactly-once 语义。
+**步骤与实测**
 
-**复测命令**（演示机器可原样再跑）：
+| 隔离核查 | 结果 |
+| --- | --- |
+| `test_disk_and_database_failure_compensation` 模拟文件刷盘、发布、数据库 flush 或 commit 失败 | 四例通过。返回 500，列表和文件目录为空，解除故障后重传返回 201。 |
+| `test_extraction_enqueue_rolls_back_after_flush[before-version]` 在旧提交窗口对应的题录回写处抛异常 | 通过。故障时任务、结果、页、块均已 flush，各 1 行；结束后新会话查询四表均为 0，文献版本为空，原 PDF 仍可下载。 |
+| 同一用例的 `before-commit` 在新的唯一提交点抛异常 | 通过。四表及版本更新全部回滚，原 PDF 保留。 |
+| 两种故障后的手动重试和版本复用 | 通过。重新排队、排队期间重复请求、直接调用 Layer 3 完成写入及完成后重新排队均使用同一版本。任务、结果、页、块各 1 行，文献版本一致。 |
 
-```bash
-# 停消费者 → 提交 → 恢复：
-docker compose stop extraction-worker
-# （页面上传一份新 PDF，或带会话 POST /api/v1/documents）
-docker compose exec db mysql -ulitera -p"$MYSQL_PASSWORD" litera \
-  -e "SELECT status FROM extraction_jobs ORDER BY created_at DESC LIMIT 1;"
-# 期望输出：queued（任务不丢、未执行）
-docker compose start extraction-worker
-docker compose logs extraction-worker --tail 5
-# 期望日志：Picked up job ... → HTTP 200 → Auto-backfilled ...（仅一条拾取记录）
-docker compose exec db mysql -ulitera -p"$MYSQL_PASSWORD" litera \
-  -e "SELECT status, attempts FROM extraction_jobs ORDER BY created_at DESC LIMIT 1;"
-# 期望输出：completed，且同版本 extraction_results 仅一行
+基线为 `57e50a0bf0638a9c975006405c8ee64419b74b67`（`delivery/translation-notes-20261026`）加本地修复。Windows、Python 3.12.3、SQLite 3.45.1。FastAPI TestClient 使用隔离账号、临时 SQLite 和 PDF 目录；合成解析结果，关闭开发者模型并替换索引触发。现有 5177 服务只做独立 HTTP 只读检查。
 
-# 自动化版本（判据二，fixture 语料齐备后）：
-pytest -v backend/tests/test_metadata_extraction_async.py::test_job_survives_worker_stop_start
+从项目根目录打开 PowerShell 执行。
+
+```powershell
+Remove-Item Env:TEST_DATABASE_URL -ErrorAction SilentlyContinue
+$env:LITERA_DISABLE_DEVELOPER_MODEL = '1'
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q -rx tests/test_documents.py tests/test_migrations_gate.py
 ```
 
-要点：本条是最终报告「高风险三查 · 事务」的直接来源——写入侧靠单事务 commit，消费侧靠 queued 停留 + 启动回收，两头都附了当场可复跑的命令与期望值。
+最终 50 项通过，退出 0，已移除原 XFAIL。[命令输出及历史失败](evidence/three-risk-checks-20261202.txt)。真实 MySQL 锁与事务行为、外部模型及独立 worker 消费未验证；历史不一致记录未做补写。

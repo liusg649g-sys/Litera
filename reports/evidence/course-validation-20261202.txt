@@ -1,0 +1,759 @@
+HEAD 57e50a0bf0638a9c975006405c8ee64419b74b67 plus working-tree transaction repair | project litera-course-20261202-26c74f47 | loopback 18083 | dedicated project volumes mysql_data and pdf_data | blank env file and synthetic process-only secrets
+docker compose -p litera-course-20261202-26c74f47 --env-file <temp-dir>\litera-course-20261202-26c74f47\empty.env -f compose.yaml -f <temp-dir>\litera-course-20261202-26c74f47\loopback.yaml build api nginx extraction-worker
+ Image litera-course-20261202-26c74f47-api Building
+ Image litera-course-20261202-26c74f47-extraction-worker Building
+ Image litera-course-20261202-26c74f47-nginx Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.33kB 0.0s done
+#1 DONE 0.0s
+
+#2 [extraction-worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 658B 0.0s done
+#2 transferring dockerfile: 658B 0.0s done
+#2 DONE 0.1s
+
+#3 [nginx internal] load build definition from Dockerfile
+#3 transferring dockerfile: 391B 0.0s done
+#3 DONE 0.2s
+
+#4 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#4 ...
+
+#5 [nginx internal] load metadata for public.ecr.aws/docker/library/nginx:1.28-alpine
+#5 DONE 2.7s
+
+#6 [nginx internal] load metadata for public.ecr.aws/docker/library/node:24-alpine
+#6 DONE 4.1s
+
+#4 [api internal] load metadata for public.ecr.aws/docker/library/python:3.12-slim
+#4 DONE 4.1s
+
+#7 [api internal] load .dockerignore
+#7 transferring context: 33B
+#7 transferring context: 180B 0.0s done
+#7 DONE 0.1s
+
+#8 [nginx internal] load .dockerignore
+#8 transferring context: 192B 0.0s done
+#8 DONE 0.2s
+
+#9 [nginx internal] load build context
+#9 DONE 0.0s
+
+#10 [extraction-worker 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 ...
+
+#11 [nginx stage-1 1/3] FROM public.ecr.aws/docker/library/nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+#11 resolve public.ecr.aws/docker/library/nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236 0.2s done
+#11 DONE 0.2s
+
+#10 [api 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 resolve public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.2s done
+#10 DONE 0.6s
+
+#12 [extraction-worker internal] load build context
+#12 transferring context: 13.40MB 1.4s done
+#12 DONE 1.6s
+
+#10 [api 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.3s done
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.8s
+#10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.8s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.8s
+#10 ...
+
+#12 [api internal] load build context
+#12 DONE 1.6s
+
+#10 [api 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 1.05MB / 12.12MB 1.1s
+#10 ...
+
+#9 [nginx internal] load build context
+#9 transferring context: 1.20MB 1.5s done
+#9 DONE 1.7s
+
+#10 [api 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 3.15MB / 12.12MB 1.2s
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 4.19MB / 12.12MB 1.4s
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 6.29MB / 12.12MB 1.5s
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 7.34MB / 12.12MB 1.7s
+#10 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 1.6s done
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 9.44MB / 12.12MB 1.8s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 3.15MB / 29.84MB 1.8s
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 2.0s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 6.29MB / 29.84MB 2.0s
+#10 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 2.1s done
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 9.44MB / 29.84MB 2.1s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 12.58MB / 29.84MB 2.6s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 15.73MB / 29.84MB 2.7s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 17.83MB / 29.84MB 2.9s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 19.92MB / 29.84MB 3.0s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 22.02MB / 29.84MB 3.5s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 24.12MB / 29.84MB 3.6s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 27.26MB / 29.84MB 3.8s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 3.9s
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 4.2s done
+#10 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 4.2s done
+#10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#10 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 1.7s done
+#10 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6
+#10 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.3s done
+#10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+#10 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 1.1s done
+#10 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.1s done
+#10 DONE 8.1s
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 resolve public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c 0.2s done
+#13 sha256:fbecf08b9a44e63796d7aace925e947b0bb0faab3a3d6999305a1e584c63f024 442B / 442B 0.3s done
+#13 sha256:5b2f1fd9e405956ee00f7ae3d16b16eed8a4ccf7a995545f3c18391a3c79855b 1.26MB / 1.26MB 0.9s done
+#13 sha256:4a0011987d99284c0f307d045c20270fc4a5bc8c8ae7ddf79edcd27c9319faaf 28.31MB / 57.63MB 5.7s
+#13 ...
+
+#10 [api 1/5] FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.1s done
+#10 DONE 8.1s
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 sha256:4a0011987d99284c0f307d045c20270fc4a5bc8c8ae7ddf79edcd27c9319faaf 32.51MB / 57.63MB 6.0s
+#13 ...
+
+#14 [extraction-worker 2/5] WORKDIR /app
+#14 DONE 2.0s
+
+#15 [api 3/5] COPY requirements.txt .
+#15 DONE 0.2s
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 sha256:4a0011987d99284c0f307d045c20270fc4a5bc8c8ae7ddf79edcd27c9319faaf 57.63MB / 57.63MB 7.9s done
+#13 extracting sha256:4a0011987d99284c0f307d045c20270fc4a5bc8c8ae7ddf79edcd27c9319faaf
+#13 ...
+
+#15 [api 3/5] COPY requirements.txt .
+#15 DONE 0.2s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 ...
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 extracting sha256:4a0011987d99284c0f307d045c20270fc4a5bc8c8ae7ddf79edcd27c9319faaf 2.3s done
+#13 DONE 12.5s
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 extracting sha256:5b2f1fd9e405956ee00f7ae3d16b16eed8a4ccf7a995545f3c18391a3c79855b 0.1s done
+#13 DONE 12.6s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 ...
+
+#13 [nginx build 1/6] FROM public.ecr.aws/docker/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+#13 extracting sha256:fbecf08b9a44e63796d7aace925e947b0bb0faab3a3d6999305a1e584c63f024 0.1s done
+#13 DONE 12.7s
+
+#17 [nginx build 2/6] WORKDIR /app
+#17 DONE 0.6s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 ...
+
+#18 [nginx build 3/6] COPY package*.json .
+#18 DONE 0.1s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 3.190 Collecting pip==26.3 (from -r /dev/stdin (line 1))
+#16 3.579   Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+#16 4.055      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 7.1 MB/s eta 0:00:00
+#16 4.075 Installing collected packages: pip
+#16 4.075   Attempting uninstall: pip
+#16 4.081     Found existing installation: pip 25.0.1
+#16 4.149     Uninstalling pip-25.0.1:
+#16 4.568       Successfully uninstalled pip-25.0.1
+#16 6.835 Successfully installed pip-26.3
+#16 6.836 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#16 9.550 Collecting alembic==1.20.0 (from -r requirements.txt (line 1))
+#16 10.01   Downloading alembic-1.20.0-py3-none-any.whl.metadata (7.3 kB)
+#16 10.15 Collecting annotated-doc==0.0.5 (from -r requirements.txt (line 2))
+#16 10.25   Downloading annotated_doc-0.0.5-py3-none-any.whl.metadata (6.5 kB)
+#16 10.35 Collecting annotated-types==0.8.0 (from -r requirements.txt (line 3))
+#16 10.45   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#16 10.59 Collecting anyio==4.15.1 (from -r requirements.txt (line 4))
+#16 10.69   Downloading anyio-4.15.1-py3-none-any.whl.metadata (4.7 kB)
+#16 10.84 Collecting argon2-cffi==25.1.0 (from -r requirements.txt (line 5))
+#16 10.95   Downloading argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+#16 11.11 Collecting argon2-cffi-bindings==26.1.0 (from -r requirements.txt (line 6))
+#16 11.24   Downloading argon2_cffi_bindings-26.1.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (7.5 kB)
+#16 11.36 Collecting certifi>=2026.10.18 (from -r requirements.txt (line 7))
+#16 11.47   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#16 11.92 Collecting cffi==2.1.1 (from -r requirements.txt (line 8))
+#16 12.02   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#16 12.13 Collecting click==8.5.0 (from -r requirements.txt (line 9))
+#16 12.23   Downloading click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
+#16 12.33 Collecting colorama==0.4.6 (from -r requirements.txt (line 10))
+#16 12.44   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+#16 12.98 Collecting cryptography==50.0.2 (from -r requirements.txt (line 11))
+#16 13.10   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#16 ...
+
+#19 [nginx build 4/6] RUN npm ci
+#19 7.272 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#19 ...
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 13.22 Collecting dnspython==2.9.2 (from -r requirements.txt (line 12))
+#16 13.32   Downloading dnspython-2.9.2-py3-none-any.whl.metadata (5.8 kB)
+#16 13.43 Collecting email-validator==2.3.0 (from -r requirements.txt (line 13))
+#16 13.53   Downloading email_validator-2.3.0-py3-none-any.whl.metadata (26 kB)
+#16 13.71 Collecting fastapi==0.143.0 (from -r requirements.txt (line 14))
+#16 13.80   Downloading fastapi-0.143.0-py3-none-any.whl.metadata (26 kB)
+#16 14.21 Collecting greenlet==3.5.6 (from -r requirements.txt (line 15))
+#16 14.32   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+#16 14.43 Collecting h11==0.16.0 (from -r requirements.txt (line 16))
+#16 14.54   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#16 14.66 Collecting httpcore==1.0.9 (from -r requirements.txt (line 17))
+#16 14.76   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#16 14.89 Collecting httpx==0.28.1 (from -r requirements.txt (line 18))
+#16 14.99   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#16 15.09 Collecting idna==3.20 (from -r requirements.txt (line 19))
+#16 15.19   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#16 15.29 Collecting iniconfig==2.3.1 (from -r requirements.txt (line 20))
+#16 15.39   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#16 15.50 Collecting Mako==1.4.3 (from -r requirements.txt (line 21))
+#16 15.60   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#16 15.78 Collecting MarkupSafe==3.0.4 (from -r requirements.txt (line 22))
+#16 15.88   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#16 15.99 Collecting opentelemetry-api==1.45.2 (from -r requirements.txt (line 23))
+#16 16.09   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#16 16.19 Collecting packaging==26.3 (from -r requirements.txt (line 24))
+#16 16.30   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+#16 16.40 Collecting pluggy==1.6.0 (from -r requirements.txt (line 25))
+#16 16.51   Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+#16 16.60 Collecting pycparser==3.11 (from -r requirements.txt (line 26))
+#16 16.71   Downloading pycparser-3.11-py3-none-any.whl.metadata (8.2 kB)
+#16 16.97 Collecting pydantic==2.14.1 (from -r requirements.txt (line 27))
+#16 17.07   Downloading pydantic-2.14.1-py3-none-any.whl.metadata (133 kB)
+#16 17.33 Collecting pydantic-settings==2.15.0 (from -r requirements.txt (line 28))
+#16 17.43   Downloading pydantic_settings-2.15.0-py3-none-any.whl.metadata (3.9 kB)
+#16 18.94 Collecting pydantic_core==2.50.1 (from -r requirements.txt (line 29))
+#16 19.05   Downloading pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.5 kB)
+#16 19.16 Collecting Pygments==2.21.0 (from -r requirements.txt (line 30))
+#16 19.27   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#16 19.38 Collecting PyMySQL==1.2.3 (from -r requirements.txt (line 31))
+#16 19.48   Downloading pymysql-1.2.3-py3-none-any.whl.metadata (4.2 kB)
+#16 19.68 Collecting pytest==9.1.1 (from -r requirements.txt (line 32))
+#16 19.78   Downloading pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+#16 19.89 Collecting python-dotenv==1.2.4 (from -r requirements.txt (line 33))
+#16 19.99   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#16 20.60 Collecting SQLAlchemy==2.1.4 (from -r requirements.txt (line 34))
+#16 20.70   Downloading sqlalchemy-2.1.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#16 20.83 Collecting starlette==1.8.0 (from -r requirements.txt (line 35))
+#16 20.93   Downloading starlette-1.8.0-py3-none-any.whl.metadata (6.6 kB)
+#16 21.06 Collecting typing-inspection==0.4.4 (from -r requirements.txt (line 36))
+#16 21.15   Downloading typing_inspection-0.4.4-py3-none-any.whl.metadata (2.6 kB)
+#16 21.26 Collecting typing_extensions==4.16.0 (from -r requirements.txt (line 37))
+#16 21.35   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#16 21.47 Collecting uvicorn==0.54.0 (from -r requirements.txt (line 38))
+#16 21.58   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#16 21.70 Collecting pypdf==7.2.0 (from -r requirements.txt (line 39))
+#16 21.81   Downloading pypdf-7.2.0-py3-none-any.whl.metadata (7.6 kB)
+#16 22.05 Collecting pypdfium2==5.14.0 (from -r requirements.txt (line 40))
+#16 22.15   Downloading pypdfium2-5.14.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+#16 22.32 Collecting python-multipart==0.0.32 (from -r requirements.txt (line 41))
+#16 22.42   Downloading python_multipart-0.0.32-py3-none-any.whl.metadata (2.1 kB)
+#16 22.91 Collecting Pillow>=13.0.0 (from -r requirements.txt (line 42))
+#16 23.04   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#16 ...
+
+#19 [nginx build 4/6] RUN npm ci
+#19 19.95
+#19 19.95 added 158 packages, and audited 159 packages in 19s
+#19 19.95
+#19 19.95 33 packages are looking for funding
+#19 19.95   run `npm fund` for details
+#19 19.98
+#19 19.98 7 vulnerabilities (4 moderate, 2 high, 1 critical)
+#19 19.98
+#19 19.98 To address issues that do not require attention, run:
+#19 19.98   npm audit fix
+#19 19.98
+#19 19.98 To address all issues (including breaking changes), run:
+#19 19.98   npm audit fix --force
+#19 19.98
+#19 19.98 Run `npm audit` for details.
+#19 19.98 npm notice
+#19 19.98 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#19 19.98 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#19 19.98 npm notice To update run: npm install -g npm@12.2.3
+#19 19.98 npm notice
+#19 DONE 24.2s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 23.35 Collecting reportlab==4.4.10 (from -r requirements.txt (line 43))
+#16 23.45   Downloading reportlab-4.4.10-py3-none-any.whl.metadata (1.7 kB)
+#16 23.74 Collecting charset-normalizer==3.5.2 (from -r requirements.txt (line 44))
+#16 23.86   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+#16 24.05 Collecting psutil==7.2.2 (from -r requirements.txt (line 45))
+#16 24.16   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+#16 24.90 Downloading alembic-1.20.0-py3-none-any.whl (268 kB)
+#16 25.08 Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
+#16 25.18 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#16 25.28 Downloading anyio-4.15.1-py3-none-any.whl (132 kB)
+#16 25.41 Downloading argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+#16 25.51 Downloading argon2_cffi_bindings-26.1.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (26 kB)
+#16 25.61 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#16 25.75 Downloading click-8.5.0-py3-none-any.whl (125 kB)
+#16 25.87 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+#16 25.97 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#16 26.35    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 13.3 MB/s  0:00:00
+#16 26.45 Downloading dnspython-2.9.2-py3-none-any.whl (360 kB)
+#16 26.66 Downloading email_validator-2.3.0-py3-none-any.whl (35 kB)
+#16 26.76 Downloading fastapi-0.143.0-py3-none-any.whl (144 kB)
+#16 26.87 Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+#16 26.91    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 29.6 MB/s  0:00:00
+#16 27.01 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#16 27.12 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#16 27.23 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#16 27.34 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#16 27.46 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#16 27.57 Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#16 27.67 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#16 27.78 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#16 27.88 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+#16 ...
+
+#20 [nginx build 5/6] COPY . .
+#20 DONE 0.7s
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 28.00 Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+#16 28.10 Downloading pycparser-3.11-py3-none-any.whl (51 kB)
+#16 28.20 Downloading pydantic-2.14.1-py3-none-any.whl (488 kB)
+#16 28.35 Downloading pydantic_settings-2.15.0-py3-none-any.whl (69 kB)
+#16 28.45 Downloading pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.2 MB)
+#16 28.56    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 21.6 MB/s  0:00:00
+#16 28.66 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#16 28.72    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 23.0 MB/s  0:00:00
+#16 28.82 Downloading pymysql-1.2.3-py3-none-any.whl (46 kB)
+#16 28.93 Downloading pytest-9.1.1-py3-none-any.whl (386 kB)
+#16 29.05 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#16 29.17 Downloading sqlalchemy-2.1.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#16 29.43    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 19.4 MB/s  0:00:00
+#16 29.53 Downloading starlette-1.8.0-py3-none-any.whl (79 kB)
+#16 29.65 Downloading typing_inspection-0.4.4-py3-none-any.whl (14 kB)
+#16 29.76 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#16 29.87 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#16 29.98 Downloading pypdf-7.2.0-py3-none-any.whl (428 kB)
+#16 30.12 Downloading pypdfium2-5.14.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.8 MB)
+#16 30.31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 21.4 MB/s  0:00:00
+#16 30.41 Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
+#16 30.52 Downloading reportlab-4.4.10-py3-none-any.whl (2.0 MB)
+#16 30.62    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 22.7 MB/s  0:00:00
+#16 30.73 Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
+#16 30.84 Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+#16 30.96 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#16 31.07 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#16 31.45    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 19.4 MB/s  0:00:00
+#16 31.95 Installing collected packages: typing_extensions, python-multipart, python-dotenv, pypdfium2, pypdf, PyMySQL, Pygments, pycparser, psutil, pluggy, Pillow, packaging, MarkupSafe, iniconfig, idna, h11, greenlet, dnspython, colorama, click, charset-normalizer, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, reportlab, pytest, pydantic_core, opentelemetry-api, Mako, httpcore, email-validator, cffi, anyio, starlette, pydantic, httpx, cryptography, argon2-cffi-bindings, alembic, pydantic-settings, fastapi, argon2-cffi
+#16 ...
+
+#21 [nginx build 6/6] RUN npm run build
+#21 0.746
+#21 0.746 > litera-frontend@0.1.0 build
+#21 0.746 > vue-tsc --noEmit && vite build
+#21 0.746
+#21 ...
+
+#16 [api 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 44.45
+#16 44.47 Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 Pillow-13.0.0 PyMySQL-1.2.3 Pygments-2.21.0 SQLAlchemy-2.1.4 alembic-1.20.0 annotated-doc-0.0.5 annotated-types-0.8.0 anyio-4.15.1 argon2-cffi-25.1.0 argon2-cffi-bindings-26.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.2 click-8.5.0 colorama-0.4.6 cryptography-50.0.2 dnspython-2.9.2 email-validator-2.3.0 fastapi-0.143.0 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.20 iniconfig-2.3.1 opentelemetry-api-1.45.2 packaging-26.3 pluggy-1.6.0 psutil-7.2.2 pycparser-3.11 pydantic-2.14.1 pydantic-settings-2.15.0 pydantic_core-2.50.1 pypdf-7.2.0 pypdfium2-5.14.0 pytest-9.1.1 python-dotenv-1.2.4 python-multipart-0.0.32 reportlab-4.4.10 starlette-1.8.0 typing-inspection-0.4.4 typing_extensions-4.16.0 uvicorn-0.54.0
+#16 44.47 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#16 DONE 45.3s
+
+#21 [nginx build 6/6] RUN npm run build
+#21 ...
+
+#16 [extraction-worker 4/5] RUN printf '%s\n' 'pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13'     | python -m pip --disable-pip-version-check install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r /dev/stdin     && python -m pip --disable-pip-version-check install --no-cache-dir -r requirements.txt
+#16 DONE 45.3s
+
+#22 [api 5/5] COPY . .
+#22 DONE 0.3s
+
+#23 [api] exporting to image
+#23 exporting layers
+#23 ...
+
+#21 [nginx build 6/6] RUN npm run build
+#21 17.46 vite v8.3.4 building client environment for production...
+#21 17.58 transforming...
+#21 19.60 ✓ 1720 modules transformed.
+#21 19.87 rendering chunks...
+#21 20.16 computing gzip size...
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS2-V.bcmap                                0.09 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Roman.bcmap                                 0.09 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Katakana.bcmap                              0.10 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETenms-B5-H.bcmap                           0.10 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UCS2-HW-H.bcmap                      0.11 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Hiragana.bcmap                              0.12 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Hankaku.bcmap                               0.13 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/B5-V.bcmap                                  0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS1-V.bcmap                                0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/B5pc-V.bcmap                                0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKdla-B5-V.bcmap                            0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKdlb-B5-V.bcmap                            0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKgccs-B5-V.bcmap                           0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKm314-B5-V.bcmap                           0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKm471-B5-V.bcmap                           0.14 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UCS2-V.bcmap                         0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF16-V.bcmap                        0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF8-V.bcmap                         0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETHK-B5-V.bcmap                             0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETen-B5-V.bcmap                             0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKscs-B5-V.bcmap                            0.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-V.bcmap                                 0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF32-V.bcmap                        0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-EUC-V.bcmap                             0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF16-V.bcmap                         0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-Johab-V.bcmap                           0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCms-UHC-V.bcmap                           0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCpc-EUC-V.bcmap                           0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/V.bcmap                                     0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF32-V.bcmap                         0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-V.bcmap                                  0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCms-UHC-HW-V.bcmap                        0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF8-V.bcmap                          0.16 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/EUC-V.bcmap                                 0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/RKSJ-V.bcmap                                0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETenms-B5-V.bcmap                           0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-EUC-V.bcmap                              0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-RKSJ-V.bcmap                             0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GB-V.bcmap                                  0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBT-V.bcmap                                 0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF16-V.bcmap                         0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UCS2-V.bcmap                          0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GB-EUC-V.bcmap                              0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/WP-Symbol.bcmap                             0.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBK-EUC-V.bcmap                             0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBT-EUC-V.bcmap                             0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBKp-EUC-V.bcmap                            0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBpc-EUC-V.bcmap                            0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF8-V.bcmap                          0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBTpc-EUC-V.bcmap                           0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF32-V.bcmap                         0.18 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UCS2-V.bcmap                          0.19 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Ext-V.bcmap                                 0.21 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-0.bcmap                           0.21 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Ext-RKSJ-V.bcmap                            0.21 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBK2K-V.bcmap                               0.21 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-0.bcmap                        0.22 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-1.bcmap                        0.22 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-2.bcmap                        0.23 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Korea1-0.bcmap                        0.24 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-3.bcmap                        0.24 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-1.bcmap                           0.25 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/NWP-V.bcmap                                 0.25 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90pv-RKSJ-V.bcmap                           0.26 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Add-V.bcmap                                 0.28 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Add-RKSJ-V.bcmap                            0.28 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78ms-RKSJ-V.bcmap                           0.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90ms-RKSJ-V.bcmap                           0.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90msp-RKSJ-V.bcmap                          0.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-0.bcmap                          0.31 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-4.bcmap                        0.33 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-1.bcmap                          0.37 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-2.bcmap                          0.37 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Korea1-1.bcmap                        0.38 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Korea1-2.bcmap                        0.39 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-3.bcmap                          0.40 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-4.bcmap                          0.40 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-5.bcmap                          0.40 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-6.bcmap                          0.40 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-5.bcmap                        0.43 kB
+#21 20.18 dist/index.html                                                      0.46 kB │ gzip:   0.32 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-2.bcmap                           0.46 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-3.bcmap                           0.47 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-6.bcmap                        0.48 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS2-H.bcmap                                0.50 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GB-H.bcmap                                  0.52 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/RKSJ-H.bcmap                                0.53 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GB-EUC-H.bcmap                              0.54 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/H.bcmap                                     0.55 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_PDFJS_JBIG2                          0.55 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBpc-EUC-H.bcmap                            0.55 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/EUC-H.bcmap                                 0.57 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-4.bcmap                           0.60 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-5.bcmap                           0.62 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF16-V.bcmap                        0.64 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF16-V.bcmap                    0.64 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UCS2-V.bcmap                         0.66 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF32-V.bcmap                        0.67 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF8-V.bcmap                         0.67 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UCS2-HW-V.bcmap                      0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF32-V.bcmap                    0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF8-V.bcmap                     0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISX0213-UTF32-V.bcmap                   0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISX02132004-UTF32-V.bcmap               0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISPro-UCS2-V.bcmap                      0.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISPro-UCS2-HW-V.bcmap                   0.70 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS1-H.bcmap                                0.70 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90msp-RKSJ-H.bcmap                          0.71 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90ms-RKSJ-H.bcmap                           0.72 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISPro-UTF8-V.bcmap                      0.72 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/83pv-RKSJ-H.bcmap                           0.90 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/90pv-RKSJ-H.bcmap                           0.98 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_PDFJS_QCMS                           1.03 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/B5-H.bcmap                                  1.08 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/B5pc-H.bcmap                                1.09 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_QCMS                                 1.12 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETen-B5-H.bcmap                             1.12 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_PDFJS_OPENJPEG                       1.28 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LICENSE_FOXIT                      1.55 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKm314-B5-H.bcmap                           1.77 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS-EUC-H.bcmap                             1.78 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-H.bcmap                                 1.83 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-EUC-H.bcmap                             1.84 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/CNS-EUC-V.bcmap                             1.92 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCpc-EUC-H.bcmap                           2.02 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/LICENSE                                     2.08 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_OPENJPEG                             2.11 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKm471-B5-H.bcmap                           2.17 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKgccs-B5-H.bcmap                           2.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-H.bcmap                                  2.37 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-RKSJ-H.bcmap                             2.39 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78-EUC-H.bcmap                              2.40 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Add-RKSJ-H.bcmap                            2.41 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKdlb-B5-H.bcmap                            2.41 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Add-H.bcmap                                 2.41 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Ext-H.bcmap                                 2.53 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Ext-RKSJ-H.bcmap                            2.54 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/78ms-RKSJ-H.bcmap                           2.65 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKdla-B5-H.bcmap                            2.65 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/NWP-H.bcmap                                 2.76 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCms-UHC-H.bcmap                           2.78 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSCms-UHC-HW-H.bcmap                        2.78 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/ETHK-B5-H.bcmap                             4.42 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/HKscs-B5-H.bcmap                            4.43 kB
+#21 20.18 dist/assets/cursor-editorTextHighlight-kG3uUOwL.svg                  5.40 kB │ gzip:   2.20 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/quickjs-eval.js                              6.23 kB
+#21 20.18 dist/pdfjs/6.4.299/iccs/LICENSE                                      6.55 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBT-H.bcmap                                 7.26 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBT-EUC-H.bcmap                             7.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBTpc-EUC-H.bcmap                           7.29 kB
+#21 20.18 dist/pdfjs/6.4.299/iccs/CGATS001Compat-v2-micro.icc                  8.46 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/LICENSE_JBIG2                               12.86 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBKp-EUC-H.bcmap                           14.68 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBK-EUC-H.bcmap                            14.69 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitSymbol.pfb                   16.72 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/KSC-Johab-H.bcmap                          16.79 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitFixed.pfb                    17.59 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitFixedBold.pfb                18.05 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitFixedItalic.pfb              18.74 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitFixedBoldItalic.pfb          19.15 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitSerifBold.pfb                19.39 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitSerif.pfb                    19.46 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/GBK2K-H.bcmap                              19.66 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitSerifBoldItalic.pfb          20.73 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitSerifItalic.pfb              21.22 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LICENSE_LIBERATION                22.15 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Korea1-UCS2.bcmap                    23.29 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UCS2-H.bcmap                        25.43 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UCS2-H.bcmap                         25.78 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF16-H.bcmap                        26.32 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF32-H.bcmap                        26.45 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniKS-UTF8-H.bcmap                         27.79 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/FoxitDingbats.pfb                 29.51 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-GB1-UCS2.bcmap                       33.97 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF16-H.bcmap                       39.44 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF16-H.bcmap                   39.53 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISX0213-UTF32-H.bcmap                  40.51 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF32-H.bcmap                       40.53 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJISX02132004-UTF32-H.bcmap              40.60 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF32-H.bcmap                   40.63 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-Japan1-UCS2.bcmap                    40.95 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/Adobe-CNS1-UCS2.bcmap                      41.19 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS-UTF8-H.bcmap                        41.69 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniJIS2004-UTF8-H.bcmap                    41.77 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UCS2-H.bcmap                         43.36 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF16-H.bcmap                        44.08 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF32-H.bcmap                        45.73 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniGB-UTF8-H.bcmap                         46.83 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UCS2-H.bcmap                        48.28 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF16-H.bcmap                       50.41 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF32-H.bcmap                       52.67 kB
+#21 20.18 dist/pdfjs/6.4.299/cmaps/UniCNS-UTF8-H.bcmap                        53.62 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/qcms_bg.wasm                                96.58 kB │ gzip:  36.09 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/jbig2.wasm                                 103.67 kB │ gzip:  41.64 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LiberationSans-BoldItalic.ttf    135.12 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LiberationSans-Bold.ttf          137.05 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LiberationSans-Regular.ttf       139.51 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/jbig2_nowasm_fallback.js                   152.00 kB
+#21 20.18 dist/pdfjs/6.4.299/standard_fonts/LiberationSans-Italic.ttf        162.03 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/openjpeg.wasm                              251.13 kB │ gzip:  82.95 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/openjpeg_nowasm_fallback.js                445.78 kB
+#21 20.18 dist/pdfjs/6.4.299/wasm/quickjs-eval.wasm                          469.10 kB │ gzip: 220.69 kB
+#21 20.18 dist/assets/pdf.worker.min-CjEcRF4W.mjs                          1,264.34 kB
+#21 20.18 dist/assets/AiModelSettings-D_uLfEtH.css                             0.85 kB │ gzip:   0.36 kB
+#21 20.18 dist/assets/ReaderPage-8sqz27QU.css                                273.20 kB │ gzip:  49.88 kB
+#21 20.18 dist/assets/index-3m-qU7bV.css                                     386.37 kB │ gzip:  53.07 kB
+#21 20.18 dist/assets/userModels-MCMEe1GI.js                                   0.60 kB │ gzip:   0.27 kB
+#21 20.18 dist/assets/AiModelSettings-DvMaxfbm.js                              5.73 kB │ gzip:   2.78 kB
+#21 20.18 dist/assets/index-BxZbrcDC.js                                      446.57 kB │ gzip: 152.52 kB
+#21 20.18 dist/assets/ReaderPage-DT88mJ99.js                                 647.35 kB │ gzip: 199.04 kB
+#21 20.18
+#21 20.19 ✓ built in 2.73s
+#21 20.19 [plugin builtin:vite-reporter]
+#21 20.19 (!) Some chunks are larger than 500 kB after minification. Consider:
+#21 20.19 - Using dynamic import() to code-split the application
+#21 20.19 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#21 20.19 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#21 DONE 20.5s
+
+#24 [extraction-worker] exporting to image
+#24 ...
+
+#25 [nginx stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#25 CACHED
+
+#26 [nginx stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+#26 CACHED
+
+#27 [nginx] exporting to image
+#27 exporting layers done
+#27 exporting manifest sha256:11c7b5e788af765eb8fe889ff6dfbd4dd2362e9ae31846d95a07cdd6dda13a5b 0.1s done
+#27 exporting config sha256:5d65937ccd6a03a2b1cab4fb00b3925897767a7a0bc9006303491e2a83b6b23b
+#27 exporting config sha256:5d65937ccd6a03a2b1cab4fb00b3925897767a7a0bc9006303491e2a83b6b23b 0.1s done
+#27 exporting attestation manifest sha256:f60b9e71efe8e1069cfa0743958fd23c0d6767fca1ed6c56bf0734be5ed210dd
+#27 exporting attestation manifest sha256:f60b9e71efe8e1069cfa0743958fd23c0d6767fca1ed6c56bf0734be5ed210dd 0.1s done
+#27 exporting manifest list sha256:e10c13dcaaffb6697821d71c15f07edcf2ebe71b73af39840760bbfaf84d59c0 0.1s done
+#27 naming to docker.io/library/litera-course-20261202-26c74f47-nginx:latest
+#27 naming to docker.io/library/litera-course-20261202-26c74f47-nginx:latest done
+#27 unpacking to docker.io/library/litera-course-20261202-26c74f47-nginx:latest 0.0s done
+#27 DONE 0.4s
+
+#24 [extraction-worker] exporting to image
+#24 ...
+
+#28 [nginx] resolving provenance for metadata file
+#28 DONE 0.1s
+
+#24 [extraction-worker] exporting to image
+#24 exporting layers 9.8s done
+#24 exporting manifest sha256:3808c6353e026410b0862fa3642836d01efae2434185e1d1c1c1070c4611619c 0.1s done
+#24 exporting config sha256:ec27604e36a1707859b550c477eea268ca435b660d956858255e3080441f5673
+#24 exporting config sha256:ec27604e36a1707859b550c477eea268ca435b660d956858255e3080441f5673 0.1s done
+#24 exporting attestation manifest sha256:69aa43d2878154eed1ff8117dcda59583156a01863c12a690b6f372ae9fa4bd0
+#24 exporting attestation manifest sha256:69aa43d2878154eed1ff8117dcda59583156a01863c12a690b6f372ae9fa4bd0 0.1s done
+#24 exporting manifest list sha256:e0819be4e69c58df906cf4bff7dfa604ad87cf964d2ded4785f1239b37a6f416 0.1s done
+#24 naming to docker.io/library/litera-course-20261202-26c74f47-extraction-worker:latest 0.0s done
+#24 unpacking to docker.io/library/litera-course-20261202-26c74f47-extraction-worker:latest
+#24 unpacking to docker.io/library/litera-course-20261202-26c74f47-extraction-worker:latest 9.4s done
+#24 DONE 19.8s
+
+#23 [api] exporting to image
+#23 exporting layers 9.8s done
+#23 exporting manifest sha256:6a9c2273a9766e43823a0d5e141f412aa61a476079aeadf36899529ce5a0740f 0.1s done
+#23 exporting config sha256:f783ee050180ec9950181d89cd69f14904eedf74ed23c94d6aa2cb2e25ad98e7 0.1s done
+#23 exporting attestation manifest sha256:ce49059f8a0b34a4af65d72db0c706e8feb001a6be0bf3836578283fda9117b3 0.1s done
+#23 exporting manifest list sha256:4a4d841a36b018baf8249e90c0c4ec3104a2844593a02a31d0f5dcaeed63173f 0.1s done
+#23 naming to docker.io/library/litera-course-20261202-26c74f47-api:latest 0.0s done
+#23 unpacking to docker.io/library/litera-course-20261202-26c74f47-api:latest 9.4s done
+#23 DONE 19.8s
+
+#29 [extraction-worker] resolving provenance for metadata file
+#29 DONE 0.2s
+
+#30 [api] resolving provenance for metadata file
+#30 DONE 0.0s
+ Image litera-course-20261202-26c74f47-extraction-worker Built
+ Image litera-course-20261202-26c74f47-api Built
+ Image litera-course-20261202-26c74f47-nginx Built
+build exit=0
+docker compose -p litera-course-20261202-26c74f47 --env-file <temp-dir>\litera-course-20261202-26c74f47\empty.env -f compose.yaml -f <temp-dir>\litera-course-20261202-26c74f47\loopback.yaml up -d --wait --wait-timeout 90
+ Network litera-course-20261202-26c74f47_default Creating
+ Volume litera-course-20261202-26c74f47_mysql_data Creating
+ Volume litera-course-20261202-26c74f47_pdf_data Creating
+ Volume litera-course-20261202-26c74f47_mysql_data Creating
+ Network litera-course-20261202-26c74f47_default Creating
+ Volume litera-course-20261202-26c74f47_pdf_data Creating
+ Volume litera-course-20261202-26c74f47_pdf_data Created
+ Volume litera-course-20261202-26c74f47_pdf_data Created
+ Volume litera-course-20261202-26c74f47_mysql_data Created
+ Volume litera-course-20261202-26c74f47_mysql_data Created
+ Network litera-course-20261202-26c74f47_default Created
+ Network litera-course-20261202-26c74f47_default Created
+ Container litera-course-20261202-26c74f47-db-1 Creating
+ Container litera-course-20261202-26c74f47-db-1 Created
+ Container litera-course-20261202-26c74f47-api-1 Creating
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Creating
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Created
+ Container litera-course-20261202-26c74f47-api-1 Created
+ Container litera-course-20261202-26c74f47-nginx-1 Creating
+ Container litera-course-20261202-26c74f47-nginx-1 Created
+ Container litera-course-20261202-26c74f47-db-1 Starting
+ Container litera-course-20261202-26c74f47-db-1 Started
+ Container litera-course-20261202-26c74f47-db-1 Waiting
+ Container litera-course-20261202-26c74f47-db-1 Waiting
+ Container litera-course-20261202-26c74f47-db-1 Healthy
+ Container litera-course-20261202-26c74f47-db-1 Healthy
+ Container litera-course-20261202-26c74f47-api-1 Starting
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Starting
+ Container litera-course-20261202-26c74f47-api-1 Started
+ Container litera-course-20261202-26c74f47-api-1 Waiting
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Started
+ Container litera-course-20261202-26c74f47-api-1 Error dependency api failed to start
+dependency failed to start: container litera-course-20261202-26c74f47-api-1 is unhealthy
+up exit=1
+docker compose -p litera-course-20261202-26c74f47 --env-file <temp-dir>\litera-course-20261202-26c74f47\empty.env -f compose.yaml -f <temp-dir>\litera-course-20261202-26c74f47\loopback.yaml stop
+ Container litera-course-20261202-26c74f47-nginx-1 Stopping
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Stopping
+ Container litera-course-20261202-26c74f47-nginx-1 Stopped
+ Container litera-course-20261202-26c74f47-api-1 Stopping
+ Container litera-course-20261202-26c74f47-extraction-worker-1 Stopped
+ Container litera-course-20261202-26c74f47-api-1 Stopped
+ Container litera-course-20261202-26c74f47-db-1 Stopping
+ Container litera-course-20261202-26c74f47-db-1 Stopped
+stop exit=0; no volume deletion requested
+docker logs --tail 70 litera-course-20261202-26c74f47-api-1 (filtered to migration/error identifiers)
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+    raise exc_value.with_traceback(exc_tb)
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'db' ([Errno 111] Connection refused)")
+logs exit=0
+
+http://127.0.0.1:5177/login HTTP 200
+http://127.0.0.1:5177/api/v1/health HTTP 200
+docker start litera-course-20261202-26c74f47-db-1
+litera-course-20261202-26c74f47-db-1
+exit=0
+docker inspect health litera-course-20261202-26c74f47-db-1 = healthy
+docker start litera-course-20261202-26c74f47-api-1
+litera-course-20261202-26c74f47-api-1
+exit=0
+docker inspect health litera-course-20261202-26c74f47-api-1 = healthy
+docker start litera-course-20261202-26c74f47-extraction-worker-1 litera-course-20261202-26c74f47-nginx-1
+litera-course-20261202-26c74f47-extraction-worker-1
+litera-course-20261202-26c74f47-nginx-1
+exit=0
+docker inspect health litera-course-20261202-26c74f47-nginx-1 = healthy
+Invoke-WebRequest http://127.0.0.1:18083/login HTTP 200
+Invoke-WebRequest http://127.0.0.1:18083/api/v1/health HTTP 200
+docker exec litera-course-20261202-26c74f47-api-1 python -m pip check
+No broken requirements found.
+exit=0
+docker exec litera-course-20261202-26c74f47-api-1 alembic current
+0013_index_alignment (head)
+exit=0
+docker stop litera-course-20261202-26c74f47-nginx-1 litera-course-20261202-26c74f47-extraction-worker-1 litera-course-20261202-26c74f47-api-1 litera-course-20261202-26c74f47-db-1
+litera-course-20261202-26c74f47-nginx-1
+litera-course-20261202-26c74f47-extraction-worker-1
+litera-course-20261202-26c74f47-api-1
+litera-course-20261202-26c74f47-db-1
+exit=0
+
+课程依据与口径
+- 第 10 课要求普通与安全门禁分开、非零退出拦截、先红后绿记录含修改点/退出码/修复版本；Compose 干净环境启动需检验服务依赖与健康；镜像应可反查版本；观测需图表及告警触达，压测对照需同脚本同参数，同时记录吞吐、P95 和错误率。
+- 第 11 课要求根报告六节，关键结论链接 reports/，命令可复制，三查写手段/检查对象/判据/结果。三分钟录屏、五分钟小组汇报及上传是课程交付要求，本轮未执行。
+- 项目映射：Litera 使用 MySQL、FastAPI、独立提取 worker 和 nginx。示例中的 CampusClaw API、Qdrant 和测试数字属示例内容。
+- 隔离预检：随机 -p、项目限定网络和两卷、18083 未见监听；仅绑定 127.0.0.1。空 --env-file 禁止加载项目 .env；随机凭据只注入进程，模型未配置。启动迁移只对隔离 MySQL；停止只按本轮项目/容器，两个新卷保留。Docker 引擎 29.8.2。
+- 完整 make check、make check-security 未运行。Get-Command 未找到 make / mingw32-make / gmake。仅设置 APITEST_BASE 不会约束直接调用 docker compose 的子脚本；若执行需同时约束 COMPOSE_PROJECT_NAME、COMPOSE_FILE、独立环境文件和专用测试账号。apitest 会回退读取 config.local.ps1，本轮未读取或使用其凭据。完整安全门禁未执行，pip check 只证明镜像依赖自洽。
+- Compose 结果：首次干净 up 非零。API 日志出现 db:3306 拒绝连接；在新卷初始化完成后分阶段重试成功。首次一键就绪判据仍未满足。worker 已启动，未验证任务消费/恢复。未部署外部环境、未重跑 k6、未验证告警、真实用户、远程 CI 或分支保护。
+git diff --check: exit=0. Verified three risk records and current evidence paths exist.
