@@ -11,7 +11,13 @@ services:
       - mysql_data:/var/lib/mysql
       - ./scripts/mysql-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      # The initialization server only listens on a Unix socket.
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --port=3306
+          --user="$$MYSQL_USER" --database="$$MYSQL_DATABASE" --connect-timeout=3
+          --execute="SELECT 1" >/dev/null
       interval: 5s
       timeout: 5s
       retries: 30
@@ -93,7 +99,7 @@ services:
     volumes:
       - pdf_data:${PDF_STORAGE_ROOT:-/data/pdfs}
     depends_on:
-      db:
+      api:
         condition: service_healthy
     restart: unless-stopped
   nginx:

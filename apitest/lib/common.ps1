@@ -77,8 +77,8 @@ function New-Client {
     $cache = Join-Path $env:TEMP "apitest-sess-$key.json"
     if (Test-Path $cache) {
         try {
-            $c = Get-Content $cache -Raw | ConvertFrom-Json
-            if ((Get-Date) -lt ([DateTime]$c.expires) -and (Test-Path $c.jar)) {
+            $c = Get-Content -LiteralPath $cache -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ((Get-Date) -lt ([DateTime]$c.expires) -and (Test-Path -LiteralPath $c.jar)) {
                 $probe = Invoke-Curl @('-b', $c.jar, '-H', "Origin: $script:Origin", "$script:Base/auth/session")
                 if ($probe.Status -eq 200) { return @{ Jar = $c.jar; Csrf = $c.csrf } }
             }
@@ -90,7 +90,7 @@ function New-Client {
     Remove-Item $tmp -Force -ErrorAction SilentlyContinue
     if ($r.Status -ne 200) { throw "login failed for ${Email}: $($r.Status) $($r.Text)" }
     $csrf = ($r.Text | ConvertFrom-Json).csrfToken
-    @{ jar = $jar; csrf = $csrf; expires = (Get-Date).AddMinutes(10).ToString('o') } | ConvertTo-Json | Set-Content $cache -Encoding ascii
+    @{ jar = $jar; csrf = $csrf; expires = (Get-Date).AddMinutes(10).ToString('o') } | ConvertTo-Json | Set-Content -LiteralPath $cache -Encoding UTF8
     return @{ Jar = $jar; Csrf = $csrf }
 }
 
