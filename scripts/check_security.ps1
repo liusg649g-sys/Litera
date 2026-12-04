@@ -2,6 +2,10 @@
 # Covers: SEC-05 secrets, SEC-06 dependency audit, SEC-07 frontend escaping,
 # and dynamic authorization/injection counter-examples (apitest/cases).
 # Exit: 1 = FAIL, 2 = BLOCKED (prerequisite or dynamic check not executed), 0 = PASS.
+param(
+    # GitHub-hosted CI mode: SEC-05/06/07 only; dynamic counter-examples need a real stack.
+    [switch]$StaticOnly
+)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
 $results = @()
@@ -40,26 +44,50 @@ if ($sinkHits) {
 }
 
 Write-Host ''
-Write-Host '== SEC-06 dependency audit (api container, pip-audit) =='
-$dockerReady = $false
-try {
-    docker compose version 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        docker compose ps 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { $dockerReady = $true }
+Write-Host '== SEC-06 dependency audit (pip-audit) =='
+$audit = @()
+$auditExit = 0
+$auditRan = $false
+if ($StaticOnly) {
+    $python = $null
+    if ($env:LITERA_PYTHON -and (Test-Path $env:LITERA_PYTHON)) { $python = $env:LITERA_PYTHON }
+    elseif (Test-Path (Join-Path $root 'backend/.venv/Scripts/python.exe')) { $python = Join-Path $root 'backend/.venv/Scripts/python.exe' }
+    elseif (Test-Path (Join-Path $root 'backend/.venv/bin/python')) { $python = Join-Path $root 'backend/.venv/bin/python' }
+    else {
+        $cmd = Get-Command python -ErrorAction SilentlyContinue
+        if ($cmd) { $python = $cmd.Source }
     }
-} catch { }
-if (-not $dockerReady) {
-    Add-Gate 'SEC-06 dependencies' 'BLOCKED' 'docker compose stack not reachable; run docker compose up -d first'
-} else {
-    $shCmd = "pip show pip-audit >/dev/null 2>&1; if [ `$? -ne 0 ]; then pip install --quiet pip-audit; fi; python -m pip_audit --progress-spinner off"
-    $audit = docker compose exec -T api sh -c "$shCmd" 2>&1
-    $auditExit = $LASTEXITCODE
-    $audit | ForEach-Object { Write-Host $_ }
-    $auditRan = @($audit | Where-Object { $_ -match 'known vulnerabilities|No known vulnerabilities' }).Count -gt 0
-    if ($auditExit -ne 0 -and -not $auditRan) {
-        Add-Gate 'SEC-06 dependencies' 'BLOCKED' "pip-audit command failed (exit $auditExit)"
+    if (-not $python) {
+        Add-Gate 'SEC-06 dependencies' 'BLOCKED' 'python not found; install pip-audit and retry'
     } else {
+        $audit = @(& $python -m pip_audit -r (Join-Path $root 'backend/requirements.txt') --progress-spinner off 2>&1)
+        $auditExit = $LASTEXITCODE
+        $audit | ForEach-Object { Write-Host $_ }
+        $auditRan = @($audit | Where-Object { $_ -match 'known vulnerabilit' }).Count -gt 0
+    }
+} else {
+    $dockerReady = $false
+    try {
+        docker compose version 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            docker compose ps 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { $dockerReady = $true }
+        }
+    } catch { }
+    if (-not $dockerReady) {
+        Add-Gate 'SEC-06 dependencies' 'BLOCKED' 'docker compose stack not reachable; run docker compose up -d first'
+    } else {
+        $shCmd = "pip show pip-audit >/dev/null 2>&1; if [ `$? -ne 0 ]; then pip install --quiet pip-audit; fi; python -m pip_audit --progress-spinner off"
+        $audit = @(docker compose exec -T api sh -c "$shCmd" 2>&1)
+        $auditExit = $LASTEXITCODE
+        $audit | ForEach-Object { Write-Host $_ }
+        $auditRan = @($audit | Where-Object { $_ -match 'known vulnerabilities|No known vulnerabilities' }).Count -gt 0
+    }
+}
+if ($audit -or $auditExit -ne 0) {
+    if ($auditExit -ne 0 -and -not $auditRan -and $audit) {
+        Add-Gate 'SEC-06 dependencies' 'BLOCKED' "pip-audit command failed (exit $auditExit)"
+    } elseif ($audit) {
         $vulnLines = @($audit | Where-Object { $_ -match 'CVE-|PYSEC-|GHSA-' })
         $runtimeLines = @($vulnLines | Where-Object { $_ -notmatch '^\s*pip\s' })
         if ($runtimeLines.Count -gt 0) {
@@ -73,6 +101,9 @@ if (-not $dockerReady) {
 }
 
 Write-Host ''
+if ($StaticOnly) {
+    Add-Gate 'SEC dynamic cases' 'SKIP' 'real Compose counter-examples not executed in static mode'
+} else {
 Write-Host '== SEC-02/03/INJ dynamic counter-examples (real Compose stack) =='
 $base = if ($env:APITEST_BASE) { $env:APITEST_BASE.TrimEnd('/') } else { 'http://localhost:8085/api/v1' }
 $health = 0
@@ -106,11 +137,13 @@ if ($health -ne 200) {
         }
     }
 }
+}
 
 Write-Host ''
 Write-Host '== security gate summary =='
 $results | Format-Table -AutoSize | Out-String | Write-Host
 if ($failCount -gt 0) { Write-Host "RESULT FAIL ($failCount failed, $blockedCount blocked)"; exit 1 }
 if ($blockedCount -gt 0) { Write-Host "RESULT BLOCKED ($blockedCount not executed)"; exit 2 }
+if ($StaticOnly) { Write-Host 'RESULT PASS (static checks passed; dynamic counter-examples not executed)'; exit 0 }
 Write-Host 'RESULT PASS'
 exit 0
