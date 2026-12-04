@@ -16,11 +16,13 @@
 
 | 判据 | 实测（2026-11-04） | 判定 |
 | --- | --- | --- |
-| 任务+结果同事务 | documents.py L216–L221：`create_extraction_job` → `persist_extraction` → 单次 `db.commit()`；Nature DQN 13 页论文一次落齐 13 页 pages、91 块 chunks（05 验收 6.1），未见半套数据 | 绿 |
+| 任务+结果同事务 | `backend/app/documents.py` L220–L225：`create_extraction_job` → `persist_extraction` → 单次 `db.commit()`；Nature DQN 13 页论文一次落齐 13 页 pages、91 块 chunks（05 验收 6.1），未见半套数据 | 绿 |
 | 停消费者提交 → 恢复恰好一次 | `docker compose stop extraction-worker` → POST /extract 返回 `{jobStatus:"queued"}` → DB 确认 queued 停留 → `start` 后 **1s 内拾取、10s 内 completed**，extraction_results 仍一行，无需重新提交 | 绿 |
 | 无孤儿任务 | 手动把 completed job 置 processing 模拟崩溃 → `restart` → 日志 `Recovered 1 interrupted job(s) back to queued` → 1s 内重新拾取至 completed；20 份并发上传后排空核对 queued=0 | 绿 |
 
-**边界说明（如实）**：文献/附件行在更早的 `db.commit()`（documents.py L201）先行提交——必须先有文档行，任务才能引用；因此不变量是「任务存在 ⇒ 结果基础行存在」，反向不成立（提取层异常时文档在、任务不在，响应不含 extractionVersion，前端不进入轮询）。「恰好投递一次」是 at-least-once 投递 + 同行更新产生的实际效果，不是严格 exactly-once 语义。
+**边界说明（如实）**：文献/附件行在更早的 `db.commit()`（`backend/app/documents.py` L205）先行提交——必须先有文档行，任务才能引用；因此不变量是「任务存在 ⇒ 结果基础行存在」，反向不成立（提取层异常时文档在、任务不在，响应不含 extractionVersion，前端不进入轮询）。「恰好投递一次」是 at-least-once 投递 + 同行更新产生的实际效果，不是严格 exactly-once 语义。
+
+> 行号按当前 `main` 的 `183aab7`。
 
 **复测命令**（演示机器可原样再跑）：
 
