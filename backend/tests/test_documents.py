@@ -14,7 +14,7 @@ from sqlalchemy.exc import OperationalError
 from app import documents
 from app.database import SessionLocal
 from app.main import app
-from app.models import Document, DocumentFile
+from app.models import Document, DocumentFile, DocumentPage, ExtractionJob
 from test_auth import register, login
 
 @pytest.fixture
@@ -60,6 +60,40 @@ def test_upload_details_content_and_stable_id(logged, pdf, monkeypatch):
     assert updated.json()["id"] == doc["id"] and updated.json()["version"] == 2
     assert updated.json()["title"] == "新标题" and updated.json()["authors"] == ["张三"]
     assert logged.get(url).content == pdf
+
+def test_upload_sets_processing_when_extraction_job_queued(logged, pdf, monkeypatch):
+    """同步层成功建 queued job 后，上传响应应显示 processing。"""
+    from app import metadata_extraction
+    from app.metadata_extraction import LayerResult
+
+    monkeypatch.setattr(metadata_extraction, "run_sync_layers", lambda _reader: (
+        LayerResult(layer="metadata"), LayerResult(layer="heuristic"), [], None))
+    response = upload(logged, pdf)
+    assert response.status_code == 201
+    assert response.json()["parseStatus"] == "processing"
+
+
+def test_sync_extraction_failure_leaves_no_orphan_job(logged, pdf, monkeypatch):
+    """同步层在任务写入后失败时，任务/结果/状态必须一起回滚。"""
+    from app import extraction
+
+    real_persist = extraction.persist_extraction
+
+    def persist_then_fail(*args, **kwargs):
+        real_persist(*args, **kwargs)
+        raise RuntimeError("simulated failure after job write")
+
+    monkeypatch.setattr(extraction, "persist_extraction", persist_then_fail)
+    response = upload(logged, pdf)
+    assert response.status_code == 201
+    doc = response.json()
+    assert doc["parseStatus"] == "not_requested"
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(ExtractionJob).where(
+            ExtractionJob.document_id == doc["id"])) == 0
+        assert db.scalar(select(func.count()).select_from(DocumentPage).where(
+            DocumentPage.document_id == doc["id"])) == 0
+
 
 @pytest.mark.parametrize("header,start,end", [("bytes=0-9", 0, 9), ("bytes=10-", 10, None), ("bytes=-8", -8, None), ("bytes=0-999999", 0, None)])
 def test_ranges(logged, pdf, header, start, end):

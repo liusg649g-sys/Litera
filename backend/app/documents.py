@@ -219,13 +219,12 @@ def save_upload(file, owner_id, db, folder_id=None):
             doc_refreshed = db.get(Document, document_id)
             job = create_extraction_job(db, owner_id, document_id, file_hash)
             merged = persist_extraction(db, job, doc_refreshed, layer1, layer2, page_texts)
-            # Layer 3 已入队等 worker 消费；置 processing 让前端进入轮询，直到 worker 置 completed/failed
-            if doc_refreshed is not None:
-                doc_refreshed.parse_status = "processing"
-                db.commit()
+            # job、页/块/结果、文档状态和题录字段在同一事务提交；Layer 3 由 worker 收尾。
+            db.commit()
             extraction_version = job.version_id
             extraction_candidates = merged.get("metadata", {})
         except Exception as exc:
+            db.rollback()
             logging.warning("Sync extraction layers failed for %s: %s", document_id, exc)
         # ── 自动提取结束 ────────────────────────────────────────
         # Return database-normalized timestamps (MySQL DATETIME has second precision).
