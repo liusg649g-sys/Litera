@@ -147,7 +147,8 @@ def persist_extraction(db: Session, job: ExtractionJob, doc: Document,
 
     worker 接管 Layer 3 后，本函数**不再**推进 job.status（保持 queued 等 worker
     消费）、不再 bump attempts（worker 负责）、也不手动置 completed。
-    仅负责：pages/chunks/results 的原子入库 + 更新 doc.extraction_version。
+    仅负责：pages/chunks/results 写入、置文档 processing、更新 doc.extraction_version；
+    提交由调用方统一完成，保证任务、结果和文档状态在同一事务里生效。
     """
     now = _now()
 
@@ -232,11 +233,11 @@ def persist_extraction(db: Session, job: ExtractionJob, doc: Document,
     ))
     db.flush()
 
-    # 原子入库 pages/chunks/results（Layer 1+2 已完成，Layer 3 交给 worker）。
+    # pages/chunks/results 已 flush；这里不提交，由调用方把 job、结果、文档状态和题录字段
+    # 放在同一个事务里提交，避免“任务已落库、状态仍 not_requested”的窗口。
     # job.status 保持 queued，attempts 保持 0，next_retry_at 保持 now（worker 立即可消费）。
-    db.commit()
 
-    # 更新 Document 的 extraction_version；parse_status 不动，等 worker 最终完成时置 completed/failed。
+    # 更新 Document 的 extraction_version 和题录字段；queued job 同时置 parse_status=processing。
     db.refresh(job)
     doc = db.get(Document, job.document_id)
     if doc:
@@ -254,8 +255,9 @@ def persist_extraction(db: Session, job: ExtractionJob, doc: Document,
         doc.extraction_version = job.version_id
         # Layer 1+2 就先把已知的题录字段写入，便于用户立即看到
         backfill_document_metadata(db, doc, merged["metadata"], prev_candidates)
+        if job.status == "queued":
+            doc.parse_status = "processing"
         doc.updated_at = now
-        db.commit()
 
     return merged
 
