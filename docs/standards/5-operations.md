@@ -1,6 +1,6 @@
 # 5-Litera 部署运维规范
 
-> 跨仓适用说明：规范约束两仓后续开发，本文实现快照来自Litera-test。原Litera目前仅01/02、迁移至0006；03/04/07及0007/0008尚未合并，相关“现有”描述只属于Litera-test，在原项目按待接入要求理解。文件同步不等于代码、脚本或部署已合并，先查本仓实际文件；总表见[规范索引](README.md)。
+> 本文的早期实现示例沿用 2026-10-28 的隔离交付环境。当前实现与验收按[仓库基线](README.md#当前仓库基线)核对。
 
 **文档编号：** LIT-STD-OPS-001\
 **版本：** V1.0\
@@ -13,13 +13,13 @@
 
 | 项目 | 当前实现/边界 |
 | --- | --- |
-| 编排/构建 | 三服务db/api/nginx；MySQL8.4，Python3.12，Node24构建Vue，nginx静态阶段；后端当前单阶段，不要求为规范任务重构 |
+| 编排/构建 | 四服务 db/api/extraction-worker/nginx；MySQL8.4，Python3.12，Node24构建Vue，nginx静态阶段；后端当前单阶段，不要求为规范任务重构 |
 | 启动/停止 | 项目根已有.env时docker compose up -d --build --wait；状态docker compose ps；API日志docker compose logs --tail=100 api；停止docker compose stop，down保留卷，禁止以down -v作普通重启 |
 | 入口与配置 | 默认http://localhost:8080；PUBLIC_ORIGIN与浏览器协议/主机/端口完全一致；无.env的新实例才运行python scripts/init_env.py，不覆盖已有配置 |
 | 健康 | GET /api/v1/health免认证，数据库SELECT 1成功返回{status:ok}；目前就绪/存活未分离，不能声称已有独立探针 |
 | 启动副作用 | API CMD先alembic upgrade head再uvicorn；启动/每60秒扫描到期资产和导出临时目录；现为单API进程，无通用可靠任务队列 |
 | 日志/版本 | 有X-Request-ID/error.requestId、文本日志和部分耗时；尚无全链路单行JSON、完整指标/告警、自动版本标签/蓝绿/一键回滚 |
-| 模型差异 | 03/04/07仅Litera-test有代码；可选compose.user-models.yaml及verify_delivery脚本未随规范同步到Litera，缺失时不得照抄调用 |
+| 模型差异 | 可选 `compose.user-models.yaml` 与隔离验证脚本已在本仓。模型启用与供应商接入以实例配置为准 |
 
 课件的分离探针、结构化日志、发布标签/回滚、RPO/RTO与备份周期是明确待落实项，不把规范制定当实现验收。当前启动方式及服务名称以各仓README/compose为准，未授权不实际运行发布/迁移。
 

@@ -25,4 +25,4 @@ POST /documents/00000000-0000-0000-0000-000000000000/extract -> 401
 
 **2026-12-01 人工复核，张钧剑。** 确认按上方历史记录引用五个 `401` 及零命中的结果，沿用 [401 接口矩阵](../apitest/cases/x-401-matrix.ps1)和 [SEC-05 扫描脚本](../scripts/check_security.ps1)作为提交前检查。2026-11-04 的摘录未署名，原独立复现人无法从现有记录追溯。这次确认的范围是历史证据及现行判据。
 
-12 月 1 日脚本复测中，[401 矩阵](evidence/gates/make-check.txt)通过 8 项，[SEC-05](evidence/gates/make-check-security.txt)在 HEAD 和跟踪工作区零命中。当前脚本记录与 11 月 4 日的独立复现分开留档。归属授权另见[权限三查](risk-authz.md)，依赖审计另见 [review-02](review-02.md)。
+12 月 1 日脚本复测中，[401 矩阵](evidence/gates/model-renewed/make-check.txt)通过 8 项，[SEC-05](evidence/gates/model-renewed/make-check-security.txt)在 HEAD 和跟踪工作区零命中。当前脚本记录与 11 月 4 日的独立复现分开留档。归属授权另见[权限三查](risk-authz.md)，依赖审计另见 [review-02](review-02.md)。

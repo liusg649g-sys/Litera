@@ -16,6 +16,16 @@
 
 12 月 1 日 23:42，用更新网关配置的独立候选镜像完成 `make check-security`，结果 PASS，退出 0。SEC-06 仍为 0 条，动态用例全部通过，包括 INJ-03 的 9 项和问答注入反例的 2 项自动断言。[完整复跑摘录](evidence/gates/model-renewed/make-check-security.txt)
 
+# Litera 安全与依赖基线
+
+2026-12-01 23:42 的隔离双门禁通过批次，密钥和前端原始 HTML 写入点扫描均为 0 命中，SEC-06 报告 0 条通报，动态反例 5/5。早期批次的失败、依赖口径和更新后结果按批次保留。[安全日志](evidence/gates/model-renewed/make-check-security.txt) · [门禁批次](evidence/README.md#完整门禁复跑)
+
+2026-11-25，固定 `pip==26.3` 并校验 wheel 后重建 API 和 Worker。46 项实装 Python 包的 PyPI 扫描由 12 条记录（6 个 CVE）降至 0 条，零跳过，`pip check`、API 健康和 Worker 启动均通过。12 月 1 日确认保留 `pypdf 7.2.0` 并完成兼容回归。[依赖审核](review-02.md) · [扫描前](evidence/pip/audit-before.json) · [扫描后](evidence/pip/audit-after.json) · [构建启动](evidence/pip/build-startup.txt) · [复跑步骤](evidence/pip/reproduce.md)
+
+## 历史基线 · 2026 年 11 月
+
+以下记录保留当时的扫描范围、例外判定及依赖升级。SEC-06 全量入口现按 [安全检查脚本](../scripts/check_security.ps1)执行，CI 按锁文件审计，完整本地门禁扫描 API 环境。Python 包和当日漏洞源是此节的度量范围。
+
 ## 密钥扫描（SEC-05）
 
 命令（于仓库根目录执行，扫描 HEAD 全量文件树）：
@@ -99,17 +109,7 @@ pip  25.0.1  PYSEC-2026-3721  26.2
   - PYSEC-2026-2875 / PYSEC-2026-2876（修复版本 ≥26.1）
   - PYSEC-2026-196（修复版本 ≥26.1.2）
   - PYSEC-2026-3721（修复版本 ≥26.2）
-- **当前版本来源**：`python:3.12-slim` 基础镜像预装，**不在** `backend/requirements.txt`，不在我们的直接依赖锁定范围。
-- **为什么暂不修**：pip 是构建期工具（`pip install` 装依赖时用一次就退出），运行期 api/worker 进程**不再调用 pip**。我们不会执行从不可信来源 `pip install -r`，不创建 venv，不会让 pip 处理恶意的 PyPI 包元数据或 ZIP 内容。
-- **降险措施**：
-  1. 构建期只执行 `pip install --no-cache-dir -r requirements.txt`，依赖清单完全由我们手写的 requirements.txt 控制，不接受运行时动态 pip install。
-  2. 基础镜像锁定 `public.ecr.aws/docker/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b`（Compose 中未覆盖，但 Dockerfile FROM 未漂移），换基础镜像时 pip 版本自动更新。
-  3. 升级责任归属基础镜像维护者（Debian/Ubuntu + PyPA），不在本项目代码改一行能解决；硬要升级需在 Dockerfile 加 `RUN pip install --upgrade pip`，引入构建时网络请求+版本漂移风险，收益为零。
-  4. `make check-security` 脚本已识别 pip-audit 输出中的 pip 通报：仅构建期 pip 时以 PASS + 说明记录，运行期依赖漏洞则 FAIL 退出 1；如需零通报需单独排除 pip（`pip_audit --skip pip`），此处选择保留原始输出让基线可查。
-- **处置类型**：**已登记，不升级**（构建期工具，不在运行期攻击面）
-- **复查命令**：`docker compose exec -T api sh -c "python -m pip_audit --progress-spinner off" 2>&1 | Select-String 'pip|Found'`
-
-当时的 SEC-06 结论为通过，所用判据将 pip 通报按历史登记归类。当前运行期审计入口和新产物结果见文首。
+- **历史处置**　基础镜像预装 pip 25.0.1。原门禁将只涉及 pip 的通报划为构建期例外，保留 12 行输出并判为通过。11 月 25 日采用固定版本升级完成隔离复测，现行交付口径见文首。
 
 ### 2026-11-18 复核
 
@@ -137,4 +137,4 @@ SEC-06 WARNING: 103 advisories; disposition registered in reports/security-basel
 exit=0
 ```
 
-行为约定：发现明文密钥时脚本以退出码 1 失败；依赖通报按本文件登记处置打 WARNING 不阻断（升级完成后复跑至 0 通报再改判定）。
+该输出沿用 11 月 4 日的 WARNING 判据，供前后对照。

@@ -1,4 +1,6 @@
-# 翻译与笔记交付：部署与迁移
+# 翻译与笔记专项部署与迁移
+
+> 本文沿用 2026-10-26 的三模块专项说明。当前四服务日常启动见[项目 README](../../README.md#windows-cmd-启动)，本文保留 Vault、备份及副本验证操作。
 
 本文为组员获得批准、拉取交付分支后的操作说明；本轮未执行Docker命令或迁移业务库。当前5183保持已验收运行版本，兼容补丁只在隔离测试加载。
 
@@ -82,6 +84,6 @@ python scripts/verify_delivery.py browser
 
 Windows已有scripts/litera.ps1是本机旧5180数据副本导入专用；新克隆没有那份数据时应使用本节测试或新实例部署，不能从他人电脑复制数据库/密钥备份来凑启动条件。
 
-## 尚未验证
+## 2026-10-26 专项验证边界
 
 本轮仅Windows环境实际运行AES/DPAPI/临时SQLite/Chromium；POSIX权限专项在Windows跳过，Linux镜像构建、Linux运行、真实MySQL、服务商质量/费用及真实QA联调均未执行。密钥算法使用[cryptography AESGCM](https://cryptography.io/en/latest/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM)，按文档使用随机96bit nonce及关联数据，不重复nonce或截断tag。

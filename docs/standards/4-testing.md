@@ -1,6 +1,6 @@
 # 4-Litera 测试规范
 
-> 跨仓适用说明：规范约束两仓后续开发，本文实现快照来自Litera-test。原Litera目前仅01/02、迁移至0006；03/04/07及0007/0008尚未合并，相关“现有”描述只属于Litera-test，在原项目按待接入要求理解。文件同步不等于代码、脚本或部署已合并，先查本仓实际文件；总表见[规范索引](README.md)。
+> 本文的早期实现示例沿用 2026-10-28 的隔离交付环境。当前实现与验收按[仓库基线](README.md#当前仓库基线)核对。
 
 **文档编号：** LIT-STD-TEST-001\
 **版本：** V1.0\
@@ -9,7 +9,7 @@
 
 ## 0. 实现基线与检查入口
 
-本规范与1–3/7/8规范共同使用。Litera仅有01/02代码；Litera-test另有03/04/07代码，尚未合并。下文测试要求适用于对应能力交付前，不因文件同步就宣称功能/测试已接入。
+本规范与1–3/7/8规范共同使用。当前检查入口见下表，历史测试结论按所记录的版本及环境引用。
 
 现有位置：后端backend/tests/test_*.py（pytest，临时SQLite/专用MySQL）；前端frontend/tests/*.test.ts（Vitest）；浏览器frontend/e2e/*.spec.ts及playwright.*.config.ts。优先单元/API覆盖业务分支，E2E覆盖主流程和必须依赖真实PDF.js/布局的分支，保留现有必要异常/边界浏览器测试。
 
@@ -22,7 +22,7 @@
 | 文献库/阅读器 | frontend目录npm run test:library、npm run test:reader；先核对测试Python路径和临时API端口 |
 | 翻译/笔记/个人模型 | 仅对应代码/config已存在时，用根目录python scripts/verify_delivery.py backend/frontend/build/browser等分层入口；每次只选一个scope，详细前提见8-评审规范第3节 |
 
-`make check`与`make check-security`退出码为0通过、1失败、2有未执行项（服务/凭据/依赖缺失），2不等于通过。两者覆盖后端与接口层；前端Vitest/Playwright仍按上表单独执行。汇总落盘reports/check-all-*.log、scenario-coverage.md、query-performance.json和bench.md。前端报告为终端结果，Playwright按config输出test-results；verify_delivery在.cache/github-delivery留日志/JUnit，不能一概声称每个命令生成同一报告。健康检查用例核对test_auth及集成场景，不能只以页面可见证明API可用。
+检查脚本以 0 表示通过、1 表示失败、2 表示存在阻塞。GNU Make 可将非零配方结果统一返回为 2，原始状态以脚本的 `RESULT` 与 Make 的 `Error N` 为准。两者覆盖后端与接口层；前端Vitest/Playwright仍按上表单独执行。汇总落盘reports/check-all-*.log、scenario-coverage.md、query-performance.json和bench.md。前端报告为终端结果，Playwright按config输出test-results；verify_delivery在.cache/github-delivery留日志/JUnit，不能一概声称每个命令生成同一报告。健康检查用例核对test_auth及集成场景，不能只以页面可见证明API可用。
 
 ## 1. 目的与适用范围
 

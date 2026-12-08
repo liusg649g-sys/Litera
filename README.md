@@ -4,24 +4,19 @@
 
 项目围绕文献管理、PDF 阅读、翻译、笔记、信息提取和 AI 问答组织六个模块，使用 Litera 自有品牌及北大红主题。
 
-## 翻译与笔记：已验收（2026-10-26）
+## 最终交付
 
-功能3/4及个人模型已完成用户五项验收。包含手动/实时双向翻译、模型设置/安全存储、笔记M:N/自动保存/来源块/搜索/PDF跳页与精确高亮。题录自动提取（05）与 AI 问答（06）已在本仓库实现并通过真实 Compose 环境验证（2026-11-04），全部改动已提交 main。
+本仓交付基线为 `8a8379f`，包含文献管理、PDF 阅读、翻译、笔记、题录提取和 AI 问答，以及个人模型设置。源码迁移至 `0013_index_alignment`，默认 Compose 启动 db、api、extraction-worker 与 nginx。模型功能依赖部署配置与服务可用性。
 
-- [GitHub交付范围、测试与PR方案](docs/delivery/github-delivery.md)
-- [Windows/Linux安全部署、主密钥和迁移](docs/delivery/deployment.md)
-- [QA/提取与共享模型团队接口](docs/delivery/team-integration.md)
-- [本地统一验收历史](docs/development/final-translation-notes-delivery.md)
-
-0007/0008仅增量新增笔记及个人模型表，须联合备份/独立副本验证后由部署者执行；Windows保留DPAPI，Linux可配置独立主密钥文件AES-GCM，无明文回退。真实MySQL、Linux镜像构建及真实QA仍未执行，不与用户界面验收或Mock混淆。
+课程材料从 [最终项目报告及录屏](report.md)进入。常规复跑见[接口测试说明](apitest/README.md)，各批次结果及未解决缺陷见[证据索引](reports/evidence/README.md)和[交付交接](reports/handover.md)。
 
 ## 工程规范
 
 八类规范按老师顺序整理：[规范索引](docs/standards/README.md)。涵盖产品、后端、安全、测试、部署运维、AI应用、数据、评审与完成定义。长期入口为[AGENTS.md](AGENTS.md)，重复审查使用[规范审查技能](.agents/skills/litera-standards-review/SKILL.md)。
 
-规范中的实现状态以本仓源码为准。六个模块均已合入本仓库：翻译、笔记、个人模型、题录自动提取（MySQL 队列表 + 独立 extraction-worker 异步消费）与 AI 问答（RAG 检索 + 引用核验）均已实现并验收。
+规范按[当前交付基线](docs/standards/README.md#当前仓库基线)引用实现证据，历史验收按环境和版本查阅。
 
-密钥泄露由部署实例持有人按[处置与轮换步骤](docs/standards/3-security.md#机密泄露处置与轮换)处理，不能只删除文件或重生成.env。适用测试/检查入口见[测试规范](docs/standards/4-testing.md)与[评审规范](docs/standards/8-review-specification.md#3-当前可用检查入口)，未合并的脚本不可直接照抄执行。
+密钥泄露由部署实例持有人按[处置与轮换步骤](docs/standards/3-security.md#机密泄露处置与轮换)处理，不能只删除文件或重生成.env。适用测试/检查入口见[测试规范](docs/standards/4-testing.md)与[评审规范](docs/standards/8-review-specification.md#3-当前可用检查入口)。
 
 ## 用户与场景
 
@@ -45,7 +40,7 @@
 - **AI 文献问答**：基于 document_pages/chunks 的 RAG 检索，答案带页码引用；检索不足时明确拒答（insufficient_evidence）而不编造。
 - **不支持**：OCR、加密PDF、跨用户共享及文件夹/批量导入。
 
-具体交付状态、验收边界和历史问题见[开发交接](HANDOFF.md)及[开发记录](docs/development/2026-10-20-delivery.md)。
+早期功能验收和接口演进见[开发交接档案](HANDOFF.md)及[阶段交付索引](docs/development/2026-10-20-delivery.md)。
 
 ## Windows CMD 启动
 
@@ -192,9 +187,9 @@ npm run dev -- --port 5173 --strictPort
 
 ## 仓库与文档
 
-`frontend/` 为前端，`backend/` 为认证、文献管理、翻译笔记、提取与问答后端及迁移（含 extraction_worker 队列消费者），`scripts/` 为本地配置/测试库初始化脚本，`docs/design/` 为总体设计，`docs/development/` 为阶段验收记录，`openspec/changes/` 为六模块规划与实施记录。前后端依赖分别锁定于package-lock.json和requirements.txt。
+`frontend/` 为前端，`backend/` 为认证、文献管理、翻译笔记、提取与问答后端及迁移（含 extraction_worker 队列消费者），`scripts/` 为本地配置/测试库初始化脚本，`docs/design/` 为总体设计，`docs/development/` 为阶段验收记录，`openspec/changes/` 为六个功能模块及个人模型设置的规划与实施记录。前后端依赖分别锁定于package-lock.json和requirements.txt。
 
-- [新会话开发交接](HANDOFF.md)
+- [开发交接档案](HANDOFF.md)
 - [六模块总览](openspec/changes/README.md)
 - [设计文档索引](docs/design/README.md)
 - [阶段开发与验收计划](docs/design/delivery-plan.md)

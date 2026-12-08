@@ -1,4 +1,4 @@
-> 2026-10-26交付状态：个人模型设置与统一翻译已实现并验收。以下涉及“未来个人设置”的段落属于早期设计；当前实现为user_models.snapshot、model_secrets的DPAPI/AES文件Vault，未来QA需另行授权capability而非直接宣称已接入。见[GitHub交付](../delivery/github-delivery.md)。
+> 2026-10-26交付状态：个人模型设置与统一翻译已实现并验收。以下涉及“未来个人设置”的段落属于早期设计；个人模型配置采用 user_models.snapshot 和 DPAPI/AES 文件 Vault。QA 后续已合入，配置与能力边界以[问答实现](../../backend/app/qa.py)及[验收证据](../../reports/evidence/README.md)为准。历史演进见[交付档案](../delivery/github-delivery.md)。
 
 # 可更换模型服务层
 

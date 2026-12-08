@@ -25,4 +25,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File apitest/cases/inj03-csrf-ori
 
 **2026-12-01，张钧剑。** 确认按 `403`、对应业务错误码和资源保持不变判定，并将强化后的 [INJ-03](../apitest/cases/inj03-csrf-origin-and-tokens.ps1)保留为常驻回归。拒绝后核对文献标题和版本。历史 `422` 的具体触发原因无法从摘录确定，原样保留。
 
-12 月 1 日完整安全门禁中，该项在隔离 MySQL Compose 再次通过 9/9，见[命令和用例输出](evidence/gates/make-check-security.txt)。
+12 月 1 日完整安全门禁中，该项在隔离 MySQL Compose 再次通过 9/9，见[命令和用例输出](evidence/gates/model-renewed/make-check-security.txt)。

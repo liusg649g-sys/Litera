@@ -1,0 +1,21 @@
+2026-12-08 | Final isolated Compose/MySQL transaction, concurrency and authorization probe | Selected stdout
+Command: pwsh -NoProfile -File reports/evidence/reviews/run-mysql-transaction.ps1 -ApiImage litera-model-gate-20261201-8-api:latest
+Synthetic PDFs; independent MySQL and storage; developer models disabled. Worker claim, completion and startup-recovery functions use a deterministic Layer 3 reply and bypass external QA indexing.
+Earlier same-day probe attempt used a single immediate claim after manual retry. It failed at the claim assertion after the first six checks. The corrected probe polls for a due job, matching the Worker loop.
+Earlier attempt: PROJECT=litera-acceptance-probe-d6380cf5 SOURCE=8a8379f800ac1fd00ee715245d904a672271fcb1 PROBE_SHA256=CC76854FF7B920B8BF27F56F9C63A43E99B17D168F2F0EAB70CF48AE07CA74C8
+Earlier attempt: manual retry passed (queued; document processing; original PDF unchanged), then immediate _claim_job assertion failed; PROBE_EXIT=1.
+
+PROJECT=litera-acceptance-probe-364bfca4 SOURCE=8a8379f800ac1fd00ee715245d904a672271fcb1 PROBE_SHA256=59DE052ED198FC78EE81EF5F265D8CB759CC5EF881DDFAC9DE80E7266C643D60
+sha256:0714dab53744fdf72306c50af2bf766862eaa3887364a531418f75e35d8951b9
+BASE_PROBE_SHA256=2036141A26C590987C10DD09546E235AF9BA0DC25C2200BB8B6AF29499CFCDE1
+Source: 8a8379f800ac1fd00ee715245d904a672271fcb1 MySQL: 8.4.11 Migration: 0013_index_alignment
+PASS concurrent_upload {"statuses": [201, 409], "error": "DUPLICATE_DOCUMENT", "rows": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "pdfs": 1}
+PASS authorization anonymous=401 cross_account_and_missing=404 details_candidates_and_pdf=true title_and_version_unchanged=true
+PASS normal_worker_consumption job=completed document=completed attempts=0 same_version=true one_row_per_table=true layer3=fixture
+PASS rollback_after_job_flush {"staged": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "persisted": {"documents": 1, "document_files": 1, "extraction_jobs": 0, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "parse_status": "not_requested", "has_version": false, "original_pdf_unchanged": true}
+PASS rollback_before_caller_commit {"staged": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "persisted": {"documents": 1, "document_files": 1, "extraction_jobs": 0, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "parse_status": "not_requested", "has_version": false, "original_pdf_unchanged": true}
+PASS manual_retry recovered_from_rollback=true job=queued document=processing original_pdf_unchanged=true
+PASS worker_recovery job=completed document=completed attempts=0 same_version=true one_row_per_table=true layer3=fixture
+RESULT PASS: 7/7
+PROBE_EXIT=0
+Runner exit=0; isolated test containers stopped, dedicated volume retained.
