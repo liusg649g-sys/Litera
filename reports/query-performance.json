@@ -9,12 +9,12 @@
   },
   "documents": {
     "selectCount": 4,
-    "maxMs": 2.023,
-    "p95Ms": 2.023
+    "maxMs": 4.178,
+    "p95Ms": 4.178
   },
   "notes": {
     "selectCount": 4,
-    "maxMs": 1.106,
-    "p95Ms": 1.106
+    "maxMs": 3.628,
+    "p95Ms": 3.628
   }
 }
