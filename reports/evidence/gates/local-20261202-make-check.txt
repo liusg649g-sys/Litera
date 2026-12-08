@@ -1,0 +1,15 @@
+2026-12-02 | Local make check | Selected output
+Source: ignored local original reports/check-all-20261202-001047.log.
+The original is retained locally. Source SHA, image, model configuration and process exit code are not recorded in this log.
+
+== qa-answer-citations ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-answer-citations RED failures=1/1
+== qa-insufficient ==
+    [RED] ask 200 (after index build retries) expected=200 actual=503
+  CASE qa-insufficient RED failures=1/1
+== trans-selection ==
+    [RED] translate 200 (retries upstream 429) expected=200 actual=429
+  CASE trans-selection RED failures=4/5
+== GREEN 26 / RED 3 / SKIP 0 ==
+BUSINESS-LOGIC   FAIL   3 failed / 18 passed / 0 skipped

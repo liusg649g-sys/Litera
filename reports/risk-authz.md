@@ -1,36 +1,22 @@
-# 高风险三查 · 权限 · Litera
+# 高风险三查 · 权限
 
-**用什么手段查**：接口用例——用户 A 的会话直接调用户 B 的资源 id（跨用户访问），以及越权查询提取结果。
+**2026-12-08 最新复测**　针对 `8a8379f`，以两个独立会话及一个匿名会话访问同一私有文献。详情、待选题录和 PDF 原件的匿名请求均为 `401`；他人和不存在文献均为 `404`，每类响应的业务语义一致，比较排除 `requestId`。越权修改被拒，原文献标题、版本不变。[专项方法与输出](evidence/reviews/mysql-transaction-20261208.md)
 
-**查了什么**：他人文献详情是否可读；他人提取结果（extraction-candidates）是否可读；无会话时接口是否一律 401。
+**常驻门禁手段与对象**　使用两个测试账号检查文献跨账号读取和写入，另以无会话请求检查私有接口。授权按服务端会话与资源归属判断。
 
-**判据**：跨用户访问一律 404（先按 owner_id 过滤再取数），与访问不存在 ID 的返回完全相同（排除随机 requestId 后）；不带会话一律 401。
+| 检查与判据 | 2026-12-01 隔离复跑 |
+| --- | --- |
+| 匿名请求受保护接口返回 `401` | `x-401-matrix` 通过 8/8。 |
+| 他人文献与不存在的文献均返回 `404`，业务错误码、文案一致，比较时排除请求标识 | `docs-authz-matrix` 通过 5/5，覆盖跨账号读取和写入。 |
+| 越权写入被拒绝，目标文献标题不变 | `sec03-authz-write-404` 通过。 |
 
-**结果**：
-- 未登录 401：2026-11-04 于 000b364 实测两遍（含 review-01 独立复现），5 个受保护接口全部 401 —— 绿
-- 跨用户 404：05 验收 6.2（2026-10-29）实测越权查询 extraction-candidates 经 owned_document 返回 404；实现上 documents / extraction / qa / annotations 各端点统一走 `owned_document(db, session.user_id, id)` —— 绿
+按[接口说明](../apitest/README.md)使用专用账号和合成文献，在仓库根目录执行：
 
-**复测命令**（演示机器可原样再跑；`<口令A>` `<口令B>` 由执行者填入）：
-
-```bash
-# 用户 A 登录，取会话 Cookie 与 CSRF
-curl -s -c jarA -H "Origin: http://localhost:8085" -H "Content-Type: application/json" \
-  -d '{"email":"user-a@example.com","password":"<口令A>"}' \
-  http://localhost:8085/api/v1/auth/login
-
-# 用 A 的会话访问 B 的文献（id 来自 B 的账号），期望：404
-curl -s -o /dev/null -w "%{http_code}\n" -b jarA \
-  http://localhost:8085/api/v1/documents/<B的文档id>
-
-# 越权查 B 的提取结果，期望：404
-curl -s -o /dev/null -w "%{http_code}\n" -b jarA \
-  http://localhost:8085/api/v1/documents/<B的文档id>/extraction-candidates
-
-# 访问不存在的 id，期望：与上面完全相同的 404 语义
-curl -s -b jarA http://localhost:8085/api/v1/documents/00000000-0000-0000-0000-000000000000
-
-# 不带会话，期望：401
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8085/api/v1/documents/<B的文档id>
+```powershell
+make check
+make check-security
 ```
 
-要点：404 与 401 的值在哪台机器跑都相同；「B 的文档 id」每次演示前从 B 账号的文献库取一个真实值填入即可。
+[普通日志](evidence/gates/model-renewed/make-check.txt) · [安全日志](evidence/gates/model-renewed/make-check-security.txt)
+
+**历史补充**　2026-10-29，跨账号读取题录候选结果返回 `404`，按 05 模块历史验收引用。2026-11-04 的五个匿名 `401` 保留在审核记录，两条证据各有独立的测试范围。[05 验收记录](../openspec/changes/05-metadata-extraction/tasks.md) · [审核 01](review-01.md)

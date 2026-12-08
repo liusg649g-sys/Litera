@@ -1,0 +1,10 @@
+2026-12-05 | Isolated Compose evidence | Selected stdout
+PROJECT=litera-acceptance-probe-e081be11 SOURCE=57e50a0bf0638a9c975006405c8ee64419b74b67 PROBE_SHA256=2036141A26C590987C10DD09546E235AF9BA0DC25C2200BB8B6AF29499CFCDE1
+sha256:51dd4f8788b82ac55f576f4459b0c8c3fe4ebeebe8ef661b2b6be6e0624feffd
+Source: 57e50a0bf0638a9c975006405c8ee64419b74b67 MySQL: 8.4.11 Migration: 0013_index_alignment
+PASS concurrent_upload {"statuses": [201, 409], "error": "DUPLICATE_DOCUMENT", "rows": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "pdfs": 1}
+PASS rollback_after_job_flush {"upload": 201, "staged": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "persisted": {"documents": 1, "document_files": 1, "extraction_jobs": 0, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "parse_status": "not_requested", "has_extraction_version": false, "worker_job_status": null, "pdf_unchanged": true}
+PASS rollback_before_first_extraction_commit {"upload": 201, "staged": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "persisted": {"documents": 1, "document_files": 1, "extraction_jobs": 0, "extraction_results": 0, "document_pages": 0, "document_chunks": 0}, "parse_status": "not_requested", "has_extraction_version": false, "worker_job_status": null, "pdf_unchanged": true}
+FAIL rollback_before_second_extraction_commit {"upload": 201, "staged": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "persisted": {"documents": 1, "document_files": 1, "extraction_jobs": 1, "extraction_results": 1, "document_pages": 1, "document_chunks": 1}, "parse_status": "not_requested", "has_extraction_version": false, "worker_job_status": "queued", "pdf_unchanged": true}
+RESULT FAIL: 3/4
+PROBE_EXIT=1

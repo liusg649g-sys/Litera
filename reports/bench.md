@@ -15,7 +15,7 @@
 | 从空库复跑 | 返工前 `fe3e713` | `0012_audit_logs` | 1043 | 1588.18 ms | 17.15 | 0.00%（0/1043） |
 | 从空库复跑 | 返工后 `21c5a5c` | `0013_index_alignment` | 3216 | 368.26 ms | 53.27 | 0.00%（0/3216） |
 
-两次对照的 P95 均下降约 **76%**，吞吐为返工前的 **3.11–3.23 倍**，四轮错误率均为 0%。返工前，列表组装 DTO 时逐文献查询标签。提交 `21c5a5c` 在 [library.py](../backend/app/library.py) 中按当前页文献 ID 批量预取标签，并通过 [0013 迁移](../backend/migrations/versions/0013_index_alignment.py)对齐索引。结果反映该提交所含列表优化与迁移的合计影响。数值适用于本轮固定负载，容量上限和其他接口待独立测量。
+首测 P95 下降 **75.5%**，从空库复跑下降 **76.8%**。吞吐分别为返工前的 **3.23 倍、3.11 倍**，四轮错误率均为 0%。返工前，列表组装 DTO 时逐篇查询标签。提交 `21c5a5c` 改为按当前页批量预取标签，同时批量读取清理任务、阅读进度及笔记关联文献。该提交的 0013 迁移补齐题录任务 `(owner_id, document_id)` 和分块 `(owner_id, document_id, extraction_version)` 的组合索引，分别服务提取与问答路径。前后对照测量完整版本差异，未单独测量各项改动的贡献。[列表查询](../backend/app/library.py) · [文献 DTO](../backend/app/documents.py) · [笔记列表](../backend/app/notes.py) · [0013 索引迁移](../backend/migrations/versions/0013_index_alignment.py) · [迁移门禁](../backend/tests/test_migrations_gate.py)
 
 ### 复跑
 
@@ -28,17 +28,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File apitest/bench/run-documents-
 
 如 `k6` 未加入 PATH，给运行命令追加 `-K6Path <k6.exe 的绝对路径>`。若 18086 已使用，追加 `-Port <空闲端口>`。[复跑脚本](../apitest/bench/run-documents-list.ps1)使用 [Compose 配置](../apitest/bench/compose.yaml)，导出两个提交、启动随机命名的专用数据库、[生成合成数据](../apitest/bench/seed_documents.py)、执行 [k6 脚本](../apitest/bench/documents-list.js)。复跑的文本与脱敏 JSON 写入本机 `.cache/litera-list-bench-*/`。执行器使用脚本自己的汇总输出。完成后停止该测试项目，保留专用测试卷供追溯。
 
-### 首测原始指标摘录
-
-```text
-fe3e713  document_list_duration p(95)=1665.61836 ms
-         document_list_requests count=939 rate=15.34261/s
-         document_list_errors rate=0.00%
-21c5a5c  document_list_duration p(95)=407.372895 ms
-         document_list_requests count=2998 rate=49.582103/s
-         document_list_errors rate=0.00%
-```
-
 归档 JSON 保留四次正式运行的原始指标、阈值结果和检查计数，已剔除 setup 会话数据。所有正式运行的 k6 退出码均为 `0`。
 
 - 首测：[返工前](evidence/k6/first-before.json)、[返工后](evidence/k6/first-after.json)。
@@ -46,21 +35,11 @@ fe3e713  document_list_duration p(95)=1665.61836 ms
 
 本次 k6 阈值覆盖错误率为零且有有效请求。列表 P95 和吞吐量为实测对照指标，验收阈值待组内单独确认。历史串行上传仍有其原有阈值。见[版本与适用范围](evidence/README.md)。
 
-## 历史性能门禁 · 2026-11-18
+## 交付批次性能门禁 · 2026-12-01 23:42
 
-以下为原有 `make check` 的历史数据。上传门禁通过本地 nginx 和 Compose MySQL 运行，SQL 数量门禁使用临时 SQLite。
+| 检查 | 判据 | 实测 |
+| --- | --- | --- |
+| 查询数与单条耗时（临时 SQLite，每表 50 行） | 每个列表最多 12 条 SELECT，每条最长 100 ms | 文献、笔记各 4 条 SELECT，单条最长分别为 0.649 ms、0.447 ms。 |
+| 20 次串行上传（独立 Compose MySQL） | P95 ≤ 0.5 s、MAX ≤ 2.0 s，300 秒内本批任务进入终态 | 4/4，P95 0.185 s、MAX 0.232 s，队列排空。 |
 
-| 门禁 | 阈值 | 历史实测 | 证据 |
-| --- | --- | --- | --- |
-| 20 次串行上传提交 P95 | ≤ 0.5 s | 0.200 s | [extr-p95-concurrency.ps1](../apitest/cases/extr-p95-concurrency.ps1) |
-| 20 次串行上传提交 MAX | ≤ 2.0 s | 0.203 s | 同上 |
-| 300 秒内的本批任务 | 排空 | 0 条仍在处理中，终态含 `completed` 或 `failed` | 同上 |
-| 50 行文献列表 SELECT 数 | ≤ 12 | 4 | [query-performance.json](query-performance.json) |
-| 50 行笔记列表 SELECT 数 | ≤ 12 | 4 | 同上 |
-| 单条 SQL 最大耗时（SQLite） | ≤ 100 ms | 文献 1.47 ms，笔记 0.939 ms | 同上 |
-
-串行上传数据只覆盖上传响应，异步模型执行与 k6 列表压测分别取证。串行上传的返工前数据未留存。
-
-## 2026-12-01 提交前门禁
-
-本轮 `make check` 的查询专项通过，50 行文献和笔记列表各执行 4 条 SELECT。20 次串行上传 `GREEN 4/4`，P95 为 0.175 s，MAX 为 0.204 s，测试批次排空。两项均使用原阈值。见[门禁摘录](evidence/gates/make-check.txt)和[查询指标](evidence/gates/query-performance.json)。这些数值与 11 月 25 日 k6 列表数据的测试场景不同。
+上传门禁测量上传响应和批次排空，文献列表 k6 单独计量。历史 12 月 1 日首轮上传 P95 0.175 s、MAX 0.204 s 仍可在原批次日志复核。[交付批次日志](evidence/gates/model-renewed/make-check.txt) · [交付批次查询指标](evidence/gates/model-renewed/query-performance.json) · [首轮日志](evidence/gates/make-check.txt) · [查询测试](../backend/tests/test_query_performance.py) · [上传用例](../apitest/cases/extr-p95-concurrency.ps1)

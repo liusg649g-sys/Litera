@@ -1,47 +1,25 @@
-# 高风险三查 · 事务 · Litera（写入同事务；停消费者 → 恢复后恰好投递一次、无孤儿任务）
+# 高风险三查 · 事务
 
-**用什么手段查**：代码核对提交边界 + 消费者起停/崩溃两类实测，真实复现于 Compose 环境（提交号 000b364，2026-11-04）。
+## 修正与当前证据
 
-**查了什么**：
-1. 提取任务记录（extraction_jobs）与提取结果记录（document_pages / document_chunks / extraction_results）是否同一事务写入
-2. 消费者停止期间提交任务，恢复后是否恰好被投递执行一次
-3. 消费者崩溃是否留下永远无人处理的孤儿任务
+PR #4 的 `36d7cf3` 将任务、结果、页、块、版本、回填和 `processing` 状态纳入同一题录事务。原 PDF 与文献行仍先提交。同步提取失败时，上传入口显式回滚题录事务。手动提取路径使用同一持久化函数，由路由统一提交。[修复提交](https://github.com/liusg649g-sys/Litera/commit/36d7cf3a932414501c4f6699b3b56fd1b3ffa6ba) · [上传入口](../backend/app/documents.py) · [题录持久化](../backend/app/extraction.py)
 
-**判据**：
-- `create_extraction_job`（flush）与 `persist_extraction`（flush pages/chunks/results）之后只有一次 `db.commit()`——同事务，任务存在则结果基础行必然存在
-- `stop extraction-worker` → 提交 → 任务停留 queued；`start` 后自动执行至 completed，全程只完成一次，结果表仍一行
-- 卡在 processing 的孤儿任务被 worker 启动回收重新入队，队列最终无残留
+GitHub Actions 的 PR #4 修复提交与合入后主干 `8a8379f` 均通过静态检查。本地临时 SQLite 上，上传与去重批次 12 项通过，含正常上传进入 `processing`；单独执行持久化返回后的故障注入 1 项通过，校验 `not_requested`、无任务和页行。2026-12-08 在 MySQL 8.4.11 补齐修复后复测。任务 flush 后及唯一提交前两处故障均完整回滚题录四表，文献为 `not_requested` 且无提取版本，原 PDF 保留。解除故障后手动提取正常入队，Worker 回收并完成原任务，保持同版本结果一行。Worker 故障恢复用确定性 Layer 3 替身。[MySQL 复测](evidence/reviews/mysql-transaction-20261208.md)[测试](../backend/tests/test_documents.py) · [定向回归日志](evidence/reviews/transaction-regression-20261208.txt) · [CI 证据](evidence/gates/pr-4-transaction.md)
 
-**结果**（实测）：
+## 修复前 MySQL 故障注入
 
-| 判据 | 实测（2026-11-04） | 判定 |
-| --- | --- | --- |
-| 任务+结果同事务 | `backend/app/documents.py` L220–L225：`create_extraction_job` → `persist_extraction` → 单次 `db.commit()`；Nature DQN 13 页论文一次落齐 13 页 pages、91 块 chunks（05 验收 6.1），未见半套数据 | 绿 |
-| 停消费者提交 → 恢复恰好一次 | `docker compose stop extraction-worker` → POST /extract 返回 `{jobStatus:"queued"}` → DB 确认 queued 停留 → `start` 后 **1s 内拾取、10s 内 completed**，extraction_results 仍一行，无需重新提交 | 绿 |
-| 无孤儿任务 | 手动把 completed job 置 processing 模拟崩溃 → `restart` → 日志 `Recovered 1 interrupted job(s) back to queued` → 1s 内重新拾取至 completed；20 份并发上传后排空核对 queued=0 | 绿 |
+**手段与对象**　2026-12-05 核对上传入口和 `persist_extraction` 的提交边界，在隔离 MySQL 8.4.11 注入故障。文献和原始 PDF 先提交，题录持久化内部先提交任务与基础结果，再提交题录回填和版本。上传入口随后提交 `processing` 状态。[修复前源码与探针](evidence/reviews/mysql-upload-20261205.md)
 
-**边界说明（如实）**：文献/附件行在更早的 `db.commit()`（`backend/app/documents.py` L205）先行提交——必须先有文档行，任务才能引用；因此不变量是「任务存在 ⇒ 结果基础行存在」，反向不成立（提取层异常时文档在、任务不在，响应不含 extractionVersion，前端不进入轮询）。「恰好投递一次」是 at-least-once 投递 + 同行更新产生的实际效果，不是严格 exactly-once 语义。
+**判据**　题录阶段中断后，已上传的文献和原始 PDF 应保留，任务、结果、页、块和轮询状态应一致。每处故障核对数据库行数、任务状态、文献状态与 PDF。
 
-> 行号按当前 `main` 的 `183aab7`。
+| 注入位置 | 实测 |
+| --- | --- |
+| 任务 `flush` 后、写入基础结果前 | 通过。文献和 PDF 保留，题录数据全部回滚。 |
+| 结果、页和块 `flush` 后、首次内部 `commit` 前 | 通过。文献和 PDF 保留，题录数据全部回滚。 |
+| 首次内部 `commit` 后、第二次内部 `commit` 前 | **失败。** 任务、结果、页、块各残留一行。任务为 `queued`，文献仍为 `not_requested` 且无提取版本，前端可能不轮询。 |
 
-**复测命令**（演示机器可原样再跑）：
+旧版第三个注入场景为 PR #4 修复的缺陷。源码 `57e50a0` 与修复前 `eb2fcbc` 的后端内容一致。该探针未启动 Worker。[探针说明](evidence/reviews/mysql-upload-20261205.md) · [原始输出](evidence/reviews/mysql-upload-20261205.txt)
 
-```bash
-# 停消费者 → 提交 → 恢复：
-docker compose stop extraction-worker
-# （页面上传一份新 PDF，或带会话 POST /api/v1/documents）
-docker compose exec db mysql -ulitera -p"$MYSQL_PASSWORD" litera \
-  -e "SELECT status FROM extraction_jobs ORDER BY created_at DESC LIMIT 1;"
-# 期望输出：queued（任务不丢、未执行）
-docker compose start extraction-worker
-docker compose logs extraction-worker --tail 5
-# 期望日志：Picked up job ... → HTTP 200 → Auto-backfilled ...（仅一条拾取记录）
-docker compose exec db mysql -ulitera -p"$MYSQL_PASSWORD" litera \
-  -e "SELECT status, attempts FROM extraction_jobs ORDER BY created_at DESC LIMIT 1;"
-# 期望输出：completed，且同版本 extraction_results 仅一行
+复现旧版记录须按专项说明检出 `57e50a0` 并使用随附的历史探针。修复版探针将第二处故障移到调用方唯一题录提交之前。
 
-# 自动化版本（判据二，fixture 语料齐备后）：
-pytest -v backend/tests/test_metadata_extraction_async.py::test_job_survives_worker_stop_start
-```
-
-要点：本条是最终报告「高风险三查 · 事务」的直接来源——写入侧靠单事务 commit，消费侧靠 queued 停留 + 启动回收，两头都附了当场可复跑的命令与期望值。
+**此前的停止与恢复验证**　2026-11-04 的 Compose 实测记录到停 Worker 后任务保持 `queued`，恢复后约 1 秒拾取、10 秒内完成，同版本结果一行。模拟中断时记录到 `Recovered 1 interrupted job(s) back to queued`。该次“单次提交”的判断仅覆盖入口，遗漏了持久化函数内部提交。12 月 1 日隔离全量门禁另有 Worker 停启用例，验证无需重提即可完成。[历史记录](../openspec/changes/05-metadata-extraction/tasks.md#7-异步队列改造追加2026-11-04) · [停启用例](../apitest/cases/extr-stop-start.ps1) · [门禁日志](evidence/gates/model-renewed/make-check.txt)

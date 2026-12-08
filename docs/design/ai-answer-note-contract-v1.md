@@ -233,4 +233,4 @@ contextDocument与citations区分提问文献和证据。none块citations=[]，�
 
 ## GitHub交付协调补充（2026-10-26）
 
-当前代码已存在AnswerResolver/ResolvedAnswer/AnswerCitation、受保护answer-preview和captures的ai_answer分支；上文“未来笔记侧修改清单”为契约初稿历史，不能据此重复开发。06真实解析器/问答接口仍未存在。本轮协调字段、单文献限制、共享个人模型能力边界及双方联调矩阵见[团队集成协调](../delivery/team-integration.md)。不把固定Mock记录或伪引用当真实服务。
+当前代码已存在AnswerResolver/ResolvedAnswer/AnswerCitation、受保护answer-preview和captures的ai_answer分支；上文“未来笔记侧修改清单”为契约初稿历史，不能据此重复开发。该段对应 2026-10-26 的笔记侧隔离验收。交付版已接入 [QaAnswerResolver 与问答接口](../../backend/app/qa.py)，当前代码按回答归属、版本与引用核验。原始协调矩阵见[团队集成档案](../delivery/team-integration.md)。不把固定Mock记录或伪引用当真实服务。

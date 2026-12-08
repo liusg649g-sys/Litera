@@ -1,4 +1,4 @@
-> 翻译/笔记当前实现（2026-10-26）：下文Change03/04目标DTO含上游规划，实际请求使用translations.TranslationInput、notes与note_captures的扁平鉴权接口；译文以translationProof签名关联，不存在持久translationId表。当前已实现API/错误与QA未接边界见[团队接口](../delivery/team-integration.md)。新增attachment.sha256为兼容字段，旧消费者可忽略；不得按旧NoteDraft单文献结构覆盖M:N来源块。
+> 翻译/笔记实现记录（2026-10-26）：下文Change03/04目标DTO含上游规划，实际请求使用translations.TranslationInput、notes与note_captures的扁平鉴权接口；译文以translationProof签名关联，不存在持久translationId表。早期接口协调见[团队集成档案](../delivery/team-integration.md)。当前版本的题录与问答实现见[路由装配](../../backend/app/main.py)与[交付证据](../../reports/evidence/README.md)。新增attachment.sha256为兼容字段，旧消费者可忽略；不得按旧NoteDraft单文献结构覆盖M:N来源块。
 
 # 统一 API 与跨模块契约 v1（Change 01、02 A1/A2/B1 已实现，后续规划）
 
